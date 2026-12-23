@@ -10,7 +10,8 @@ and vendor blobs.
 | `Image` | kernel unpacked from `boot.img` (6.6.118-android15-8, GKI) |
 | `vendor_boot.img`, `dtbo.img` | copied from the firmware package |
 | `vendor.img`, `vendor_dlkm.img`, `system_dlkm.img` | slot A partitions unpacked from `super.img_sparsechunk.*` |
+| `sepolicy/` | six files from `/etc/selinux` in `vendor.img`, added to our recovery by `device/motorola/mona/recovery/prepare-recovery.sh` |
 
-These six files belong together. When updating the firmware, replace all of
+These files belong together. When updating the firmware, replace all of
 them, then update `VENDOR_SECURITY_PATCH`, the rollback indexes and the
 fingerprint in `device/motorola/mona`. Check with `sha256sum -c SHA256SUMS`.

@@ -1,8 +1,33 @@
+diff --git a/AndroidBoard.mk b/AndroidBoard.mk
+new file mode 100644
+index 0000000..6922678
+--- /dev/null
++++ b/AndroidBoard.mk
+@@ -0,0 +1,19 @@
++#
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++
++# What recovery/prepare-recovery.sh reads, so recovery is made after them and
++# made again when they change.
++ifeq ($(BUILDING_RECOVERY_IMAGE),true)
++$(call intermediates-dir-for,PACKAGING,recovery)/ramdisk_files-timestamp: \
++    $(HOST_OUT_EXECUTABLES)/checkfc \
++    $(HOST_OUT_EXECUTABLES)/secilc \
++    $(TARGET_OUT)/etc/selinux/mapping/202404.cil \
++    $(TARGET_OUT)/etc/selinux/mapping/202404.compat.cil \
++    $(TARGET_OUT_SYSTEM_EXT)/etc/selinux/mapping/202404.cil \
++    $(TARGET_OUT_PRODUCT)/etc/selinux/mapping/202404.cil \
++    $(wildcard device/motorola/mona/recovery/prepare-recovery.sh) \
++    $(wildcard device/motorola/mona/recovery/sepolicy/*) \
++    $(wildcard device/motorola/mona-stock/sepolicy/*)
++endif
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 692a487..fe83381 100644
+index 692a487..0077239 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
-@@ -1,50 +1,133 @@
+@@ -1,50 +1,140 @@
  #
 -# Copyright (C) 2022 The LineageOS Project
 -#
@@ -134,6 +159,13 @@ index 692a487..fe83381 100644
 +TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/recovery.fstab
 +TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
  TARGET_RECOVERY_UI_MARGIN_HEIGHT := 90
++# Recovery needs the SELinux policy of the stock vendor. See the script.
++BOARD_RECOVERY_IMAGE_PREPARE = \
++    device/motorola/mona/recovery/prepare-recovery.sh \
++    $(HOST_OUT_EXECUTABLES) \
++    $(PRODUCT_OUT) \
++    $(SOONG_OUT_DIR)/.intermediates/system/sepolicy/recovery_sepolicy.cil/android_common/mona/recovery_sepolicy.cil \
++    $(STOCK_PATH)/sepolicy
  
  # Security
 -BOOT_SECURITY_PATCH := 2026-09-01
@@ -167,10 +199,10 @@ index 692a487..fe83381 100644
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 diff --git a/README-evolution.md b/README-evolution.md
 new file mode 100644
-index 0000000..8c9c538
+index 0000000..bfbf2ff
 --- /dev/null
 +++ b/README-evolution.md
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,160 @@
 +# mona on Evolution X (Android 17): stage 1
 +
 +Goal of this stage: get Android 17 to boot. It builds system, system_ext,
@@ -270,15 +302,29 @@ index 0000000..8c9c538
 +before changing anything, and leave the partition table, bootloader and modem alone.
 +
 +- `flash/flash-rom.sh` installs the images from `out/target/product/mona`.
-+  It uses the stock recovery: the built one has no vendor SELinux labels and
-+  did not start. The recovery log commands below need the built one fixed first.
-+- `flash/update-rom.sh` updates the kernel and system of a running ROM and keeps
-+  its data. Both scripts name the build they are about to install.
++  It uses the stock recovery until ours has been tested on a phone. See below.
++- `flash/update-rom.sh` updates the kernel, system and startup images of a running
++  ROM and keeps its data, also for a new Android version. Going back to an older
++  Android version needs a wipe. Both scripts name the build they are about to install.
 +- `flash/restore-stock.sh` puts stock Android 16 back from `monastockfirmware`.
 +
 +The phone must already be on stock W1VAS36.62-22-26-7-2-5, because its
 +bootloader and modem are not replaced. Never relock the bootloader with this
 +ROM installed. All but `update-rom.sh` erase `/metadata`, so pull boot logs first.
++
++## Recovery and sideloading
++
++Recovery needs the SELinux policy and labels of the stock vendor, or the
++display, storage and USB are blocked and it hangs on a black screen. The build
++adds them with `recovery/prepare-recovery.sh`. If ours does not start, put the
++stock one back from the bootloader:
++
++    fastboot flash recovery monastockfirmware/recovery.img
++
++**Do not sideload the ROM ZIP until slot B has been checked.** A sideload
++installs to the slot that is not in use and switches to it, but the ZIP has no
++bootloader, modem or other firmware, and the stock flash only fills slot A. If
++slot B has no working firmware, the phone may not start at all.
 +
 +## Boot debugging
 +
@@ -822,27 +868,29 @@ index 0000000..75f9a0e
 +say "Done. Start stock with: fastboot reboot"
 diff --git a/flash/update-rom.sh b/flash/update-rom.sh
 new file mode 100755
-index 0000000..a864485
+index 0000000..ded24f4
 --- /dev/null
 +++ b/flash/update-rom.sh
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,37 @@
 +#!/bin/bash
 +# Update an already running ROM and keep its data. Start in the bootloader.
-+# Only replaces the kernel, system, system_ext and product. Use flash-rom.sh if
-+# the other boot images or the stock vendor parts changed.
++# Replaces the kernel, system, system_ext and product, then init_boot and vbmeta,
++# which must match the system after a move to a new Android version. Leaves the
++# recovery and the stock vendor parts alone.
 +source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 +
 +OUT="$TOP/out/target/product/mona"
 +BOOT_PARTS=(boot)
 +SUPER_PARTS=(system system_ext product)
++LAST_PARTS=(init_boot vbmeta vbmeta_system)
 +
-+for p in "${BOOT_PARTS[@]}" "${SUPER_PARTS[@]}"; do need_files "$OUT/$p.img"; done
++for p in "${BOOT_PARTS[@]}" "${SUPER_PARTS[@]}" "${LAST_PARTS[@]}"; do need_files "$OUT/$p.img"; done
 +check_phone
 +echo
 +echo "About to update the ROM from $OUT. Nothing is erased on purpose,"
 +echo "but back up anything important."
 +show_build "$OUT"
-+for p in "${BOOT_PARTS[@]}" "${SUPER_PARTS[@]}"; do echo "  $p built $(date -r "$OUT/$p.img" '+%F %H:%M')"; done
++for p in "${BOOT_PARTS[@]}" "${SUPER_PARTS[@]}" "${LAST_PARTS[@]}"; do echo "  $p built $(date -r "$OUT/$p.img" '+%F %H:%M')"; done
 +read -r -p "Type UPDATE to continue: " answer
 +[ "$answer" = UPDATE ] || die "nothing was changed"
 +
@@ -853,6 +901,12 @@ index 0000000..a864485
 +"$FASTBOOT" reboot fastboot || true
 +wait_mode yes || die "fastbootd did not start. Only the kernel was updated, which works with the old system too; run: fastboot reboot"
 +for p in "${SUPER_PARTS[@]}"; do "$FASTBOOT" flash "$p" "$OUT/$p.img"; done
++
++say "Updating the startup images"
++"$FASTBOOT" reboot bootloader
++wait_mode no ||
++    die "lost the phone before the startup images. Do not start the ROM: go back to the bootloader and run this again"
++for p in "${LAST_PARTS[@]}"; do "$FASTBOOT" flash "$p" "$OUT/$p.img"; done
 +
 +say "Done. Start the ROM with: fastboot reboot"
 diff --git a/init/stage1/init.mona.stage1.rc b/init/stage1/init.mona.stage1.rc
@@ -972,6 +1026,65 @@ index 0000000..7cb5ea6
 +on fs
 +    wait /dev/block/platform/soc/${ro.boot.bootdevice}
 +    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+diff --git a/recovery/prepare-recovery.sh b/recovery/prepare-recovery.sh
+new file mode 100755
+index 0000000..496448c
+--- /dev/null
++++ b/recovery/prepare-recovery.sh
+@@ -0,0 +1,53 @@
++#!/bin/bash
++#
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++# Adds the stock vendor's SELinux policy and labels to the recovery ramdisk.
++#
++# Recovery uses one complete policy, which the build makes from source. The
++# vendor part only exists inside the stock vendor image, so without this step
++# the display, the storage and USB have no labels and recovery does not start.
++#
++# Usage: prepare-recovery.sh <host bin> <product out> <recovery_sepolicy.cil> <stock sepolicy>
++# Run by the build through BOARD_RECOVERY_IMAGE_PREPARE. Safe to run again.
++set -euo pipefail
++
++HOST_BIN=$1
++OUT=$2
++PLAT_CIL=$3
++STOCK=$4
++ROOT=$OUT/recovery/root
++EXTRA=$(dirname "$0")/sepolicy/recovery_vendor.cil
++
++version=$(<"$STOCK/plat_sepolicy_vers.txt")
++
++# The same version mapping that init uses to load the vendor policy.
++mapping=()
++for p in system system_ext product; do
++    mapping+=("$OUT/$p/etc/selinux/mapping/$version.cil")
++    compat=$OUT/$p/etc/selinux/mapping/$version.compat.cil
++    if [ -s "$compat" ]; then mapping+=("$compat"); fi
++done
++
++for f in "$PLAT_CIL" "${mapping[@]}" "$EXTRA" "$ROOT/sepolicy"; do
++    [ -s "$f" ] || { echo "prepare-recovery.sh: missing $f" >&2; exit 1; }
++done
++
++tmp=$(mktemp -d)
++trap 'rm -rf -- "${tmp:?}"' EXIT
++
++# -N as in init: Motorola's vendor policy does not pass Android 17's neverallow
++# checks. The platform policy is still checked by its own build step.
++"$HOST_BIN/secilc" -m -M true -G -N -c 30 -o "$tmp/sepolicy" -f /dev/null \
++    "$PLAT_CIL" "${mapping[@]}" \
++    "$STOCK/plat_pub_versioned.cil" "$STOCK/vendor_sepolicy.cil" "$EXTRA"
++
++# Every label must exist in the policy.
++"$HOST_BIN/checkfc" "$tmp/sepolicy" "$STOCK/vendor_file_contexts"
++"$HOST_BIN/checkfc" -p "$tmp/sepolicy" "$STOCK/vendor_property_contexts"
++
++install -m 644 "$tmp/sepolicy" "$ROOT/sepolicy"
++for f in file property service; do
++    install -m 644 "$STOCK/vendor_${f}_contexts" "$ROOT/vendor_${f}_contexts"
++done
 diff --git a/recovery/recovery.fstab b/recovery/recovery.fstab
 new file mode 100644
 index 0000000..e6e8af8
@@ -1002,6 +1115,35 @@ index 0000000..e6e8af8
 +/dev/block/by-name/misc /misc emmc defaults defaults
 +/devices/platform/soc/8804000.sdhci/mmc_host* auto auto defaults wait,voldmanaged=sdcard1:auto
 +/devices/platform/soc/*.ssusb/*.dwc3/xhci-hcd.*.auto* /storage/usbotg vfat nosuid,nodev wait,voldmanaged=usbotg:auto
+diff --git a/recovery/sepolicy/recovery_vendor.cil b/recovery/sepolicy/recovery_vendor.cil
+new file mode 100644
+index 0000000..bc2a545
+--- /dev/null
++++ b/recovery/sepolicy/recovery_vendor.cil
+@@ -0,0 +1,23 @@
++; SPDX-FileCopyrightText: The LineageOS Project
++; SPDX-License-Identifier: Apache-2.0
++;
++; The policy in the stock vendor image is the one for normal boots, without the
++; rules that only exist in recovery. These are the ones our recovery needs. All
++; of them are also in the policy of the stock recovery.
++
++; Screen brightness
++(allow init vendor_sysfs_graphics (file (append getattr map open read write)))
++(allow recovery vendor_sysfs_graphics (dir (search)))
++(allow recovery vendor_sysfs_graphics (file (append getattr map open read write)))
++
++; USB (adb, sideload and fastboot)
++(allow init vendor_sysfs_usb_device (file (append getattr map open read write)))
++
++; Boot control: find the storage type and switch slots
++(allow recovery self (capability (sys_rawio)))
++(allow recovery vendor_sysfs_mmc_device_type (file (getattr map open read)))
++
++; fastbootd: write the partitions that are not in super
++(allow fastbootd recovery_block_device (blk_file (append getattr ioctl lock map open read write)))
++(allow fastbootd vendor_custom_ab_block_device (blk_file (append getattr ioctl lock map open read write)))
++(allow fastbootd sysfs (dir (open read)))
 diff --git a/resource-overlay/stage1/Frameworks/Android.bp b/resource-overlay/stage1/Frameworks/Android.bp
 new file mode 100644
 index 0000000..7565662

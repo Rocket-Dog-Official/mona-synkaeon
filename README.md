@@ -11,6 +11,7 @@ version of every project it was saved from.
 | Path | Contents |
 | --- | --- |
 | `patches/` | Changes to projects that belong to Evolution X or LineageOS. `LIST` names the version each was made for |
+| `patches-cnb-q2/` | Patches that need a different version on QPR2 |
 | `tree/` | Folders that are only ours, in their place in the source |
 | `local_manifests/mona.xml` | The extra projects to sync for mona |
 | `left-out.sha256` | Checksums of the files that are not here |
@@ -27,7 +28,7 @@ How the ROM works, how to flash it and what each change is for is described in
 | --- | --- | --- |
 | `vendor/evolution-priv/keys/` | Signing keys. **Never upload them** | Your private backup |
 | Modem backup | Unique to one phone. **Never upload it** | Your private backup |
-| `mona-stock/*.img`, `mona-stock/Image` | Motorola's, and too large | Firmware `W1VAS36.62-22-26-7-2-5`; see `mona-stock/README.md` |
+| `mona-stock/*.img`, `mona-stock/Image`, `mona-stock/sepolicy/` | Motorola's, and too large | Firmware `W1VAS36.62-22-26-7-2-5`; see `mona-stock/README.md` |
 | `vendor/motorola/mona-ims/` | Motorola's calling files | Made by `mona-ims/extract-files.py` from the same firmware |
 | `mona-su/Image`, `mona-su/KernelSU-Next.apk` | Other people's downloads | See `mona-su/README.md` |
 
@@ -40,6 +41,21 @@ How the ROM works, how to flash it and what each change is for is described in
 
 `save.sh` only reads the source, and stops if it finds something that looks like
 a private key.
+
+## Moving the source to QPR2 (branch `cnb-q2`)
+
+Keep a copy of the last good ROM ZIP outside `out/` first. Then, in the source:
+
+    ~/mona-evolution/save.sh                 # then commit and push
+    ~/mona-evolution/restore.sh --undo .     # stops if anything is not in the backup
+    repo init -b cnb-q2                      # or cnb, once QPR2 is merged there
+    repo sync -c -j6 --no-tags --no-clone-bundle --force-sync
+    ~/mona-evolution/restore.sh --check .
+    ~/mona-evolution/restore.sh .
+
+Never use `--force-checkout` or `--force-remove-dirty`: they delete our changes.
+`patches-cnb-q2/` has the versions of patches that differ on QPR2; `restore.sh`
+picks them by itself. The lunch release changes from `cp2a` to `cp4a`.
 
 ## Restoring, or moving to a new Android version
 
