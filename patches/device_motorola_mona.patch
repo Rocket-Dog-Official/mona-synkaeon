@@ -167,10 +167,10 @@ index 692a487..fe83381 100644
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 diff --git a/README-evolution.md b/README-evolution.md
 new file mode 100644
-index 0000000..a4a6184
+index 0000000..8c9c538
 --- /dev/null
 +++ b/README-evolution.md
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,146 @@
 +# mona on Evolution X (Android 17): stage 1
 +
 +Goal of this stage: get Android 17 to boot. It builds system, system_ext,
@@ -224,6 +224,11 @@ index 0000000..a4a6184
 +asks for it through Motorola's display panel HAL (`MotoUdfpsLocalHbm.kt`, a local
 +change in `frameworks/base`), turned on by `config_udfpsMotoLocalHbm` in
 +`SystemUIResMona`. Without it every capture fails with "clean your screen".
++
++Local brightness only works at 120 Hz. SystemUI asks for that rate when the finger
++lands and waits for the panel to reach it, because the screen may be at 90 Hz (dark
++room, to avoid flicker) or 60 Hz (battery saver). To see how long it took:
++`adb logcat -s MotoUdfpsLocalHbm`.
 +
 +The icon is sized from `pixel_pitch` in the same overlay (microns per pixel).
 +
