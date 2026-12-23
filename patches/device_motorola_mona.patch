@@ -874,7 +874,7 @@ index 0000000..5f9bf68
 +    stop vendor.qesdk-securitymgr
 +    stop vendor.qsap.qapeservice
 diff --git a/lineage_mona.mk b/lineage_mona.mk
-index 7ec839a..8c1e263 100644
+index 7ec839a..76ac97b 100644
 --- a/lineage_mona.mk
 +++ b/lineage_mona.mk
 @@ -22,6 +22,15 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
@@ -893,7 +893,14 @@ index 7ec839a..8c1e263 100644
  # Inherit some common Lineage stuff.
  $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
  
-@@ -35,5 +44,5 @@ PRODUCT_GMS_CLIENTID_BASE := android-motorola
+@@ -31,9 +40,11 @@ PRODUCT_MANUFACTURER := motorola
+ PRODUCT_BRAND := motorola
+ PRODUCT_MODEL := moto g stylus - 2025
+ 
+-PRODUCT_GMS_CLIENTID_BASE := android-motorola
++# Not android-motorola: with it, Google Play installs Motorola's partner apps
++# during the first setup.
++PRODUCT_GMS_CLIENTID_BASE := android-google
  
  PRODUCT_BUILD_PROP_OVERRIDES += \
      DeviceProduct="mona_g" \
