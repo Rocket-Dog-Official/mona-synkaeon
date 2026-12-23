@@ -1,0 +1,161 @@
+diff --git a/packages/SystemUI/res/values/lineage_config.xml b/packages/SystemUI/res/values/lineage_config.xml
+index 6a9c6760e7b7..2b2c1850a224 100644
+--- a/packages/SystemUI/res/values/lineage_config.xml
++++ b/packages/SystemUI/res/values/lineage_config.xml
+@@ -60,6 +60,10 @@
+     <!-- Whether to enable MediaTek-specific optical dimming for UDFPS -->
+     <bool name="config_udfpsMtkGhbmDimming">false</bool>
+ 
++    <!-- Whether the display panel must be told, through Motorola's display panel HAL, to light the
++         optical UDFPS sensor area while a finger is on it. -->
++    <bool name="config_udfpsMotoLocalHbm">false</bool>
++
+     <!-- Name of the UDFPS HBM DimLayer for the HWComposer -->
+     <string name="config_udfpsHbmDimLayer" translatable="false">OnScreenFingerprintDimLayer</string>
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/MotoUdfpsLocalHbm.kt b/packages/SystemUI/src/com/android/systemui/biometrics/MotoUdfpsLocalHbm.kt
+new file mode 100644
+index 000000000000..5239e613421d
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/biometrics/MotoUdfpsLocalHbm.kt
+@@ -0,0 +1,77 @@
++/*
++ * SPDX-FileCopyrightText: Evolution X
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.biometrics
++
++import android.content.Context
++import android.hardware.display.DisplayManager
++import android.os.Parcel
++import android.os.RemoteException
++import android.os.ServiceManager
++import android.util.Log
++import com.android.systemui.res.R
++
++/**
++ * Local high brightness for Motorola optical UDFPS sensors. The panel lights the sensor area
++ * itself, but only when told to through Motorola's display panel HAL.
++ */
++class MotoUdfpsLocalHbm private constructor(private val displayManager: DisplayManager?) {
++
++    /** Lights the sensor area, or returns the panel to normal. Blocks until the panel is set. */
++    fun setEnabled(enabled: Boolean) {
++        val mode = if (enabled) PANEL_MODE_HIGH_BRIGHT_FOD else PANEL_MODE_NORMAL
++        val panel = ServiceManager.checkService(PANEL_SERVICE)
++        if (panel == null) {
++            Log.e(TAG, "$PANEL_SERVICE not found")
++            return
++        }
++        val data = Parcel.obtain(panel)
++        val reply = Parcel.obtain()
++        try {
++            data.writeInterfaceToken(PANEL_DESCRIPTOR)
++            data.writeInt(mode)
++            panel.transact(TRANSACTION_SET_MODE, data, reply, 0 /* flags */)
++            reply.readException()
++            val result = reply.readInt()
++            if (result != 0) Log.e(TAG, "setMode($mode) returned $result")
++        } catch (e: RemoteException) {
++            Log.e(TAG, "setMode($mode) failed", e)
++        } catch (e: RuntimeException) {
++            Log.e(TAG, "setMode($mode) failed", e)
++        } finally {
++            reply.recycle()
++            data.recycle()
++        }
++    }
++
++    /** Whether the display already runs at its highest refresh rate, which local HBM needs. */
++    fun isRefreshRateReady(displayId: Int): Boolean {
++        val display = displayManager?.getDisplay(displayId) ?: return true
++        val highest = display.supportedModes.maxOfOrNull { it.refreshRate } ?: return true
++        return display.mode.refreshRate >= highest - 1f
++    }
++
++    companion object {
++        private const val TAG = "MotoUdfpsLocalHbm"
++
++        /** How long to wait for the refresh rate, as on the stock firmware. */
++        const val REFRESH_RATE_TIMEOUT_MS = 32L
++
++        // com.motorola.hardware.display.panel.IDisplayPanel.setMode(PanelMode)
++        private const val PANEL_DESCRIPTOR = "com.motorola.hardware.display.panel.IDisplayPanel"
++        private const val PANEL_SERVICE = "$PANEL_DESCRIPTOR/default"
++        private const val TRANSACTION_SET_MODE = 5
++        private const val PANEL_MODE_NORMAL = 0
++        private const val PANEL_MODE_HIGH_BRIGHT_FOD = 4
++
++        /** Returns null on devices that do not use it. */
++        fun create(context: Context): MotoUdfpsLocalHbm? =
++            if (context.resources.getBoolean(R.bool.config_udfpsMotoLocalHbm)) {
++                MotoUdfpsLocalHbm(context.getSystemService(DisplayManager::class.java))
++            } else {
++                null
++            }
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
+index 670a8e6389af..930fe9f90d51 100644
+--- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
++++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
+@@ -17,6 +17,8 @@
+ package com.android.systemui.biometrics
+ 
+ import android.content.Context
++import android.os.Handler
++import android.os.Looper
+ import android.os.RemoteException
+ import android.os.Trace
+ import com.android.systemui.util.concurrency.Execution
+@@ -38,6 +40,10 @@ constructor(
+     // The request is reset to null after it's processed.
+     private var currentRequest: Request? = null
+ 
++    // Null unless the device needs it. Reset it here in case SystemUI died while it was on.
++    private val motoLocalHbm = MotoUdfpsLocalHbm.create(context)?.apply { setEnabled(false) }
++    private val handler = Handler(Looper.getMainLooper())
++
+     override fun enable(onEnabled: Runnable?) {
+         execution.isMainThread()
+         logger.v(TAG, "enable")
+@@ -66,10 +72,28 @@ constructor(
+             logger.e(TAG, "enable", e)
+         }
+ 
+-        onEnabled?.run() ?: logger.w(TAG, "enable | onEnabled is null")
++        if (motoLocalHbm == null) {
++            onEnabled?.run() ?: logger.w(TAG, "enable | onEnabled is null")
++        } else if (motoLocalHbm.isRefreshRateReady(request.displayId)) {
++            enableLocalHbm(request, onEnabled)
++        } else {
++            handler.postDelayed(
++                { enableLocalHbm(request, onEnabled) },
++                MotoUdfpsLocalHbm.REFRESH_RATE_TIMEOUT_MS,
++            )
++        }
+         Trace.endSection()
+     }
+ 
++    private fun enableLocalHbm(request: Request, onEnabled: Runnable?) {
++        // The finger may have been lifted while waiting for the refresh rate.
++        if (currentRequest !== request) return
++        // The sensor area must be lit before the caller asks the sensor to capture.
++        motoLocalHbm?.setEnabled(true)
++        logger.v(TAG, "enable | local HBM on")
++        onEnabled?.run() ?: logger.w(TAG, "enable | onEnabled is null")
++    }
++
+     override fun disable(onDisabled: Runnable?) {
+         execution.isMainThread()
+         logger.v(TAG, "disable")
+@@ -82,6 +106,8 @@ constructor(
+ 
+         Trace.beginSection("UdfpsDisplayMode.disable")
+ 
++        motoLocalHbm?.setEnabled(false)
++
+         try {
+             // Allow DisplayManager to unset the UDFPS refresh rate.
+             authController.udfpsRefreshRateCallback!!.onRequestDisabled(request.displayId)

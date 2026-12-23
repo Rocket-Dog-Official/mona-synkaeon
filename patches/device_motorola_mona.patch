@@ -1,0 +1,1315 @@
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 692a487..fe83381 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -1,50 +1,133 @@
+ #
+-# Copyright (C) 2022 The LineageOS Project
+-#
+-# Licensed under the Apache License, Version 2.0 (the "License");
+-# you may not use this file except in compliance with the License.
+-# You may obtain a copy of the License at
+-#
+-#      http://www.apache.org/licenses/LICENSE-2.0
+-#
+-# Unless required by applicable law or agreed to in writing, software
+-# distributed under the License is distributed on an "AS IS" BASIS,
+-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-# See the License for the specific language governing permissions and
+-# limitations under the License.
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
+ #
+ 
++# Stage 1 bring-up: Android 17 system, system_ext, product, init_boot and
++# recovery on top of the unmodified stock kernel and vendor images. This does
++# not include sm6475-common, which needs a kernel tree and vendor blobs that
++# do not exist for mona yet. See README-evolution.md.
++
+ DEVICE_PATH := device/motorola/mona
++STOCK_PATH := device/motorola/mona-stock
+ 
+-# Inherit from motorola sm6475-common
+-include device/motorola/sm6475-common/BoardConfigCommon.mk
++# A/B
++AB_OTA_UPDATER := true
++AB_OTA_PARTITIONS += \
++    boot \
++    dtbo \
++    init_boot \
++    product \
++    recovery \
++    system \
++    system_dlkm \
++    system_ext \
++    vbmeta \
++    vbmeta_system \
++    vendor \
++    vendor_boot \
++    vendor_dlkm
++
++# Architecture
++TARGET_ARCH := arm64
++TARGET_ARCH_VARIANT := armv8-2a-dotprod
++TARGET_CPU_ABI := arm64-v8a
++TARGET_CPU_ABI2 :=
++TARGET_CPU_VARIANT := generic
++TARGET_CPU_VARIANT_RUNTIME := kryo385
+ 
+ # Bootloader
+ TARGET_BOOTLOADER_BOARD_NAME := mona
++TARGET_NO_BOOTLOADER := true
+ 
+ # Kernel
+-TARGET_KERNEL_CONFIG += \
+-	vendor/ext_config/moto-parrot-mona.config
++# The stock GKI Image is what ships. The kernel source only provides UAPI
++# headers for the few modules that need them (boot control in recovery).
++BOARD_BOOT_HEADER_VERSION := 4
++BOARD_KERNEL_BASE := 0x00000000
++BOARD_KERNEL_IMAGE_NAME := Image
++BOARD_KERNEL_PAGESIZE := 4096
++BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
++BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
++BOARD_RAMDISK_USE_LZ4 := true
++BOARD_USES_GENERIC_KERNEL_IMAGE := true
++TARGET_FORCE_PREBUILT_KERNEL := true
++TARGET_KERNEL_CONFIG := gki_defconfig
++TARGET_KERNEL_SOURCE := kernel/motorola/sm6475
++TARGET_KERNEL_VERSION := 6.6
++TARGET_PREBUILT_KERNEL ?= $(STOCK_PATH)/Image
++
++# Stock images
++BOARD_PREBUILT_DTBOIMAGE := $(STOCK_PATH)/dtbo.img
++BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(STOCK_PATH)/system_dlkm.img
++BOARD_PREBUILT_VENDORIMAGE := $(STOCK_PATH)/vendor.img
++BOARD_PREBUILT_VENDOR_BOOTIMAGE := $(STOCK_PATH)/vendor_boot.img
++BOARD_PREBUILT_VENDOR_DLKMIMAGE := $(STOCK_PATH)/vendor_dlkm.img
++
++# Metadata
++BOARD_USES_METADATA_PARTITION := true
+ 
+ # Partitions
+-BOARD_MOT_DP_GROUP_SIZE := 9038725120 # ( BOARD_SUPER_PARTITION_SIZE - 4MB )
+-BOARD_SUPER_PARTITION_SIZE := 9042919424
++BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
++BOARD_DTBOIMG_PARTITION_SIZE := 25165824
++BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
++BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 8388608
++BOARD_RECOVERYIMAGE_PARTITION_SIZE := 134217728
++BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 100663296
++
++BOARD_SUPER_PARTITION_SIZE := 10317987840
++BOARD_SUPER_PARTITION_GROUPS := mot_dp_group
++BOARD_MOT_DP_GROUP_SIZE := 10313793536 # (BOARD_SUPER_PARTITION_SIZE - 4MB)
++BOARD_MOT_DP_GROUP_PARTITION_LIST := product system system_dlkm system_ext vendor vendor_dlkm
++
++# BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE must stay unset with a prebuilt vendor.
++BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
++BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
++BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
++BOARD_EROFS_COMPRESSOR := lz4hc,12
++BOARD_EROFS_PCLUSTER_SIZE := 262144
++TARGET_USERIMAGES_USE_F2FS := true
++
++TARGET_COPY_OUT_PRODUCT := product
++TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
++TARGET_COPY_OUT_SYSTEM_EXT := system_ext
++TARGET_COPY_OUT_VENDOR := vendor
++TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
++
++# Platform
++BOARD_USES_QCOM_HARDWARE := true
++TARGET_BOARD_PLATFORM := parrot
+ 
+ # Properties
+-TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
+-TARGET_SYSTEM_EXT_PROP += $(DEVICE_PATH)/system_ext.prop
+-TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
++TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product-stage1.prop
++TARGET_SYSTEM_EXT_PROP += $(DEVICE_PATH)/system_ext-stage1.prop
+ 
+ # Recovery
++BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
++TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/recovery.fstab
++TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+ TARGET_RECOVERY_UI_MARGIN_HEIGHT := 90
+ 
+ # Security
+-BOOT_SECURITY_PATCH := 2026-09-01
+-VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
++VENDOR_SECURITY_PATCH := 2026-11-01
+ 
+-# Verified Boot
+-BOARD_AVB_ROLLBACK_INDEX := 20
+-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 20
++# SEPolicy
++# System side only: the vendor policy is the one inside the stock vendor image.
++TARGET_USES_PREBUILT_VENDOR_SEPOLICY := true
++BOARD_SYSTEM_EXT_SEPOLICY_PREBUILT_DIRS := device/qcom/sepolicy/generic
++BOARD_PRODUCT_SEPOLICY_PREBUILT_DIRS := device/qcom/sepolicy/generic/product
++SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += device/qcom/sepolicy/generic/public
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/qcom/sepolicy/generic/private
++PRODUCT_PUBLIC_SEPOLICY_DIRS += device/qcom/sepolicy/generic/product/public
++PRODUCT_PRIVATE_SEPOLICY_DIRS += device/qcom/sepolicy/generic/product/private
+ 
+-# inherit from the proprietary version
+-include vendor/motorola/mona/BoardConfigVendor.mk
++# Verified Boot
++# Rollback indexes match the stock firmware so stock can be flashed back.
++BOARD_AVB_ENABLE := true
++BOARD_AVB_ROLLBACK_INDEX := 22
++BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
++BOARD_AVB_VBMETA_SYSTEM := system system_ext product
++BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
++BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
++BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 22
++BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
+diff --git a/README-evolution.md b/README-evolution.md
+new file mode 100644
+index 0000000..a4a6184
+--- /dev/null
++++ b/README-evolution.md
+@@ -0,0 +1,141 @@
++# mona on Evolution X (Android 17): stage 1
++
++Goal of this stage: get Android 17 to boot. It builds system, system_ext,
++product, boot, init_boot, recovery and vbmeta, and ships Motorola's Android 16
++kernel, vendor_boot, dtbo, vendor, vendor_dlkm and system_dlkm unmodified from
++`../mona-stock`.
++
++## Why sm6475-common is not used yet
++
++`BoardConfig.mk` and `device.mk` do not include `../sm6475-common`. That tree
++builds its own vendor image, which needs two things that do not exist yet:
++
++- a mona kernel source (the LineageOS sm6475 kernel has no mona device trees,
++  configs or Motorola drivers), and
++- extracted blobs in `vendor/motorola/{mona,sm6475-common}` (the blob lists are
++  behind the current firmware).
++
++The upstream files are still here: `configs/`, `init/`, `props/`, `vintf/`,
++`resource-overlay/device/`, `*.prop` without `-stage1`, and the blob lists.
++None of them are used in stage 1.
++
++## Rules for this stage
++
++- Do not add vendor modules to `device.mk`. They would build, but the stock
++  vendor image replaces them.
++- Do not add vendor sepolicy. The vendor policy is the one in `vendor.img`.
++- `device/motorola/sm6475-common/.find-ignore` and
++  `kernel/motorola/.find-ignore` hide those trees from Soong because their
++  `Android.bp` files reference modules that are missing. Remove them when
++  moving to a source-built vendor.
++- The kernel source only provides headers. `mona-stock/Image` is what boots.
++
++## Calls (IMS)
++
++`vendor/motorola/mona-ims` holds Motorola's IMS app and its libraries. It is
++generated by `../mona-ims/extract-files.py`; read the warning in that file
++before running it. Call sound also needs `QtiTelephonyService` (from the same
++package) and the `qtiaudiohalvendorextn` service with its property in `device.mk`.
++Do not use the stock `libaudiohalvendorextn.so`: Android 17 changed its interface. `TelephonyResMona` tells Android to use the app. Wi-Fi
++calling is still off (see `FrameworksResMona`).
++
++## Build maintainer
++
++`SettingsResMona` sets the name. The row itself is a local change in
++`packages/apps/Settings` (`BuildMaintainerPreference.kt`), so check it is still
++there after a `repo sync`.
++
++## Fingerprint sensor
++
++The optical sensor needs the panel to light the spot under the finger. SystemUI
++asks for it through Motorola's display panel HAL (`MotoUdfpsLocalHbm.kt`, a local
++change in `frameworks/base`), turned on by `config_udfpsMotoLocalHbm` in
++`SystemUIResMona`. Without it every capture fails with "clean your screen".
++
++The icon is sized from `pixel_pitch` in the same overlay (microns per pixel).
++
++## Moto gestures
++
++`MotoActions` from `hardware/motorola` provides chop for flashlight (on by
++default), flip for Do Not Disturb, pick up or wave to silence calls, and the
++ambient display wake gestures. It uses the stock sensor hub, so nothing in vendor
++changes. Settings > System > Gestures > Moto gestures. Local change:
++`MotoActionsService.kt` keeps its settings listener referenced, otherwise the
++switches stop working until a reboot.
++
++## Disabled vendor services
++
++`init/stage1/init.mona.stage1.rc` keeps `syshealthmon-service`,
++`vendor.qesdk-securitymgr` and `vendor.qsap.qapeservice` from starting. Their
++stock sandbox rules reject this release's system libraries, so they crash every
++five seconds. Remove the file if a newer vendor image fixes that.
++
++## Wi-Fi settings
++
++`WifiResMona` carries the stock Wi-Fi values (5 and 6 GHz, Wi-Fi 6 hotspot, MAC
++randomization). The stock overlays target `com.google.android.wifi.resources`,
++which this build does not have, so they never apply.
++
++Connecting on 5 and 6 GHz works either way, because Android asks the driver. The
++band settings matter for the hotspot. 6 GHz hotspot stays off, as in stock.
++
++## Android Auto over USB
++
++`system/core/rootdir/init.usb.configfs.rc` sets the USB IDs for accessory and
++MIDI modes, copied from stock. AOSP leaves that to the vendor init files, but
++Motorola does it here, so without this patch the phone keeps its normal ID and
++cars do not recognize it. Reapply it if `repo sync` resets `system/core`.
++
++## Flashing
++
++Start with the phone in the bootloader. The scripts check the phone first, ask
++before changing anything, and leave the partition table, bootloader and modem alone.
++
++- `flash/flash-rom.sh` installs the images from `out/target/product/mona`.
++  It uses the stock recovery: the built one has no vendor SELinux labels and
++  did not start. The recovery log commands below need the built one fixed first.
++- `flash/update-rom.sh` updates the kernel and system of a running ROM and keeps
++  its data. Both scripts name the build they are about to install.
++- `flash/restore-stock.sh` puts stock Android 16 back from `monastockfirmware`.
++
++The phone must already be on stock W1VAS36.62-22-26-7-2-5, because its
++bootloader and modem are not replaced. Never relock the bootloader with this
++ROM installed. All but `update-rom.sh` erase `/metadata`, so pull boot logs first.
++
++## Boot debugging
++
++`userdebug` and `eng` builds include `debug/`: root ADB without authorisation,
++early USB ADB, and the logs of the last three boots in `/metadata/mona-bootlog`
++(`boot.0` is the newest). `user` builds never include it. To leave it out of
++`userdebug`, build with `MONA_BOOT_DEBUG=false`.
++
++If ADB never appears, go to recovery without powering the phone off, and read
++the logs **before** wiping data, because a wipe also erases `/metadata`:
++
++    adb shell "mkdir -p /tmp/md; mount -t f2fs -o ro /dev/block/by-name/metadata /tmp/md"
++    adb pull /tmp/md/mona-bootlog
++    adb pull /sys/fs/pstore
++
++When moving to a user build, wipe data so no debug settings or logs remain.
++
++## User builds and signing
++
++`lunch lineage_mona-cp2a-user` (or `lineage_mona_su-cp2a-user`) gives the build
++for daily use: ADB is off until it is turned on in Developer options, and then
++asks to authorise each computer.
++
++If `vendor/evolution-priv/keys/keys.mk` exists, every build is signed with the
++private keys next to it instead of the public AOSP ones, system modules (APEX)
++included. `vendor/evolution-priv/generate-keys.sh` creates missing keys and never
++replaces existing ones. Keep the keys private and backed up: without them the
++installed ROM can only be replaced after a wipe. Moving from public to private
++keys needs a wipe once, so use `flash/flash-rom.sh`.
++
++`vbmeta` still uses the public AVB test key. Verification is off (flags 3), so
++that key does not matter.
++
++## Updating the stock firmware
++
++Replace every image in `../mona-stock` together, then update in this tree:
++`VENDOR_SECURITY_PATCH`, both AVB rollback indexes, and `BuildDesc` and
++`BuildFingerprint` in `lineage_mona.mk`.
+diff --git a/debug/Android.bp b/debug/Android.bp
+new file mode 100644
+index 0000000..c145c0e
+--- /dev/null
++++ b/debug/Android.bp
+@@ -0,0 +1,12 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++// Installed by debug.mk in eng and userdebug builds only.
++sh_binary {
++    name: "mona_bootlog",
++    src: "mona_bootlog.sh",
++    init_rc: ["mona_bootlog.rc"],
++    system_ext_specific: true,
++}
+diff --git a/debug/debug.mk b/debug/debug.mk
+new file mode 100644
+index 0000000..01cc5f0
+--- /dev/null
++++ b/debug/debug.mk
+@@ -0,0 +1,16 @@
++#
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++
++# Boot debugging for bring-up. Only lineage_mona.mk includes this, and only for
++# eng and userdebug builds. NOT SAFE for daily use: anyone with a USB cable gets
++# a root shell without having to authorise their computer.
++
++# ADB on by default, as root, without authorisation (see common.mk in
++# vendor/lineage/config). Also applies to recovery.
++WITH_ADB_INSECURE := true
++
++# Early USB ADB, and boot logs kept in /metadata/mona-bootlog
++PRODUCT_PACKAGES += \
++    mona_bootlog
+diff --git a/debug/mona_bootlog.rc b/debug/mona_bootlog.rc
+new file mode 100644
+index 0000000..2717453
+--- /dev/null
++++ b/debug/mona_bootlog.rc
+@@ -0,0 +1,23 @@
++# Boot debugging, eng and userdebug builds only. See debug.mk.
++
++# /metadata is the first writable partition to come up and is not encrypted, so
++# recovery can read these logs even when /data never mounts.
++on post-fs
++    start mona_bootlog
++
++service mona_bootlog /system_ext/bin/mona_bootlog
++    user root
++    group root system log readproc
++    seclabel u:r:su:s0
++    disabled
++    oneshot
++
++# The USB HAL normally sets these, but it may never start on a failed boot.
++on early-boot
++    write /config/usb_gadget/g1/idVendor 0x18d1
++    write /config/usb_gadget/g1/idProduct 0x4ee7
++
++# init.mmi.usb.rc blanks persist.sys.usb.config during boot and relies on
++# init.mmi.usb.sh to restore it. Do not depend on that to get ADB.
++on boot
++    setprop sys.usb.config adb
+diff --git a/debug/mona_bootlog.sh b/debug/mona_bootlog.sh
+new file mode 100644
+index 0000000..187d2b9
+--- /dev/null
++++ b/debug/mona_bootlog.sh
+@@ -0,0 +1,67 @@
++#!/system/bin/sh
++#
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++# Saves the logs of the last three boots in /metadata/mona-bootlog, where
++# boot.0 is the newest. Stops one minute after boot completes, or after 15
++# minutes if it never does.
++
++META=${META:-/metadata}
++PSTORE=${PSTORE:-/sys/fs/pstore}
++STEP=${STEP:-2}
++ROOT=$META/mona-bootlog
++CUR=$ROOT/boot.0
++MIN_FREE_KB=16384   # one boot writes at most about 9 MB; leave room for OTAs
++MAX_KMSG=2097152
++
++free_kb() {
++    set -- $(df -k "$META" | tail -n 1)
++    echo "$4"
++}
++
++grep -q " $META " /proc/mounts || exit 0
++
++umask 077
++mkdir -p "$ROOT" || exit 0
++rm -rf "$ROOT/boot.2"
++[ -d "$ROOT/boot.1" ] && mv "$ROOT/boot.1" "$ROOT/boot.2"
++[ -d "$ROOT/boot.0" ] && mv "$ROOT/boot.0" "$ROOT/boot.1"
++[ "$(free_kb)" -lt $MIN_FREE_KB ] && rm -rf "$ROOT/boot.2"
++[ "$(free_kb)" -lt $MIN_FREE_KB ] && rm -rf "$ROOT/boot.1"
++[ "$(free_kb)" -lt $MIN_FREE_KB ] && exit 0
++mkdir "$CUR" || exit 0
++
++# Kernel log of the previous boot, if it crashed
++mkdir "$CUR/pstore"
++cp "$PSTORE"/* "$CUR/pstore/" 2>/dev/null
++
++dmesg -w > "$CUR/kmsg.txt" 2>&1 &
++KMSG_PID=$!
++logcat -b all -v threadtime -f "$CUR/logcat.txt" -r 1024 -n 3 &
++LOGCAT_PID=$!
++
++elapsed=0
++completed=0
++while [ $elapsed -lt 900 ] && [ $completed -lt 60 ]; do
++    sleep "$STEP"
++    elapsed=$((elapsed + 2))
++    if [ -n "$KMSG_PID" ] && [ "$(stat -c %s "$CUR/kmsg.txt")" -gt $MAX_KMSG ]; then
++        kill "$KMSG_PID"
++        KMSG_PID=
++    fi
++    if [ $((elapsed % 10)) -eq 0 ]; then
++        getprop > "$CUR/props.txt"
++        ps -AZ > "$CUR/ps.txt"
++    fi
++    if [ "$(getprop sys.boot_completed)" = 1 ]; then
++        completed=$((completed + 2))
++    fi
++    echo "elapsed=${elapsed}s boot_completed_for=${completed}s" > "$CUR/status.txt"
++    # The phone may reset at any moment, so do not leave data in the cache.
++    fsync "$CUR"/*.txt* 2>/dev/null
++done
++
++kill $KMSG_PID "$LOGCAT_PID" 2>/dev/null
++fsync "$CUR"/*.txt* 2>/dev/null
++exit 0
+diff --git a/device.mk b/device.mk
+index 928f035..a327633 100644
+--- a/device.mk
++++ b/device.mk
+@@ -1,91 +1,112 @@
+ #
+-# Copyright (C) 2022 The LineageOS Project
+-#
+-# Licensed under the Apache License, Version 2.0 (the "License");
+-# you may not use this file except in compliance with the License.
+-# You may obtain a copy of the License at
+-#
+-#      http://www.apache.org/licenses/LICENSE-2.0
+-#
+-# Unless required by applicable law or agreed to in writing, software
+-# distributed under the License is distributed on an "AS IS" BASIS,
+-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-# See the License for the specific language governing permissions and
+-# limitations under the License.
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
+ #
+ 
+-# Boot animation
+-TARGET_SCREEN_HEIGHT := 2400
+-TARGET_SCREEN_WIDTH := 1080
++# Stage 1 bring-up on the stock vendor image: anything installed to vendor
++# here would be built but never reach the device, so only system, system_ext,
++# product and recovery modules belong in this file.
++
++# API levels, as on the stock vendor image
++BOARD_SHIPPING_API_LEVEL := 202404
++PRODUCT_SHIPPING_API_LEVEL := 35
+ 
+ # Screen
+-TARGET_SCREEN_DENSITY := 400
++TARGET_SCREEN_DENSITY := 450
++TARGET_SCREEN_HEIGHT := 2712
++TARGET_SCREEN_WIDTH := 1220
+ 
+-# AAPT
+ PRODUCT_AAPT_CONFIG := normal
+-PRODUCT_AAPT_PREF_CONFIG := 400dpi
+-PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
++PRODUCT_AAPT_PREF_CONFIG := 450dpi
++PRODUCT_AAPT_PREBUILT_DPI := xxhdpi xhdpi hdpi
++
++# Project quotas and casefolding for emulated storage
++$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
+ 
+-BOARD_SHIPPING_API_LEVEL := 31
+-PRODUCT_SHIPPING_API_LEVEL := 34
++# Generic ramdisk (init_boot)
++$(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
+ 
+-# Inherit from motorola sm6475-common
+-$(call inherit-product, device/motorola/sm6475-common/common.mk)
++# Virtual A/B
++PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
++$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
++
++AB_OTA_POSTINSTALL_CONFIG += \
++    RUN_POSTINSTALL_system=true \
++    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
++    FILESYSTEM_TYPE_system=erofs \
++    POSTINSTALL_OPTIONAL_system=true
+ 
+-# Overlay
+ PRODUCT_PACKAGES += \
+-    FrameworksResDevice \
+-    LineageSdkResDevice \
+-    LineageSystemUIResDevice \
+-    SettingsResDevice \
+-    SystemUIResDevice
++    otapreopt_script \
++    update_engine \
++    update_engine_sideload \
++    update_verifier
++
++PRODUCT_PACKAGES_DEBUG += \
++    update_engine_client
+ 
+ # Audio
+-PRODUCT_COPY_FILES += \
+-    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_parrot/audio_policy_configuration.xml \
+-    $(LOCAL_PATH)/configs/audio/mixer_paths_parrot_qrd.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_parrot/mixer_paths_parrot_qrd.xml \
+-    $(LOCAL_PATH)/configs/audio/resourcemanager_parrot_qrd.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_parrot/resourcemanager_parrot_qrd.xml \
+-    $(LOCAL_PATH)/configs/audio/audio_ext_spkr.conf:$(TARGET_COPY_OUT_VENDOR)/etc/audio_ext_spkr.conf \
+-    $(LOCAL_PATH)/configs/audio/usecaseKvManager.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usecaseKvManager.xml
++# The stock audio HAL takes Qualcomm's own parameters, such as the ones that
++# start call audio. This service translates them; without it they are dropped.
++PRODUCT_PACKAGES += \
++    qtiaudiohalvendorextn
+ 
+-# Init
++PRODUCT_SYSTEM_EXT_PROPERTIES += \
++    ro.audio.ihaladaptervendorextension_enabled=true
++
++# HIDL
++# The stock vendor still registers a hwbinder HAL. Devices that launched on
++# API 35 do not get hwservicemanager by default.
++PRODUCT_HIDL_ENABLED := true
+ PRODUCT_PACKAGES += \
+-    init.mmi.overlay.rc \
+-    init.vendor.st21nfc.rc
++    android.hidl.allocator@1.0-service \
++    android.hidl.memory@1.0-impl \
++    hwservicemanager
+ 
+-# LiveDisplay
+-$(call soong_config_set_bool,livedisplay_sysfs,enable_af,true)
++# IMS (VoLTE and VoNR calls)
++$(call inherit-product, vendor/motorola/mona-ims/mona-ims-vendor.mk)
+ 
+-# NFC
+ PRODUCT_PACKAGES += \
+-    android.hardware.nfc-service.st \
+-    com.android.nfc_extras \
+-    Tag
++    ims-ext-common \
++    ims_ext_common.xml \
++    qti-telephony-hidl-wrapper \
++    qti_telephony_hidl_wrapper.xml \
++    qti-telephony-utils \
++    qti_telephony_utils.xml
++
++# Init
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/init/stage1/init.mona.stage1.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.mona.stage1.rc
++
++# Kernel
++PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+ 
+-# PowerShare
++# MotoActions (chop for flashlight and other Motorola gestures)
+ PRODUCT_PACKAGES += \
+-    vendor.lineage.powershare-service.default
++    MotoActions
+ 
+-$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/power_supply/wireless/device/tx_mode)
++# Overlays
++PRODUCT_PACKAGES += \
++    FrameworksResMona \
++    SettingsResMona \
++    SystemUIResMona \
++    TelephonyResMona \
++    WifiResMona
++
++# Partitions
++PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
++PRODUCT_USE_DYNAMIC_PARTITIONS := true
+ 
+-# Properties
++# Recovery
+ PRODUCT_PACKAGES += \
+-    hardware.sku.XT2405V.prop
++    android.hardware.boot-service.qti.recovery \
++    android.hardware.fastboot-service.example_recovery \
++    android.hardware.health-service.qti_recovery
++
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/recovery/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc
+ 
+ # Soong namespaces
+-PRODUCT_SOONG_NAMESPACES += $(LOCAL_PATH)
+-
+-# Vibrator
+-$(call soong_config_set,qti_vibrator,effect_lib,libqtivibratoreffect.moto_sm6475-richtap)
+-$(call soong_config_set_bool,qti_vibrator,use_effect_stream,true)
+-
+-# VINTF
+-ODM_MANIFEST_SKUS += dn n
+-ODM_MANIFEST_DN_FILES := \
+-    $(LOCAL_PATH)/vintf/manifest_dn.xml
+-ODM_MANIFEST_N_FILES := \
+-    $(LOCAL_PATH)/vintf/manifest_n.xml \
+-    device/motorola/sm6475-common/vintf/manifest_ss.xml
+-
+-# Inherit from vendor blobs
+-$(call inherit-product, vendor/motorola/mona/mona-vendor.mk)
++PRODUCT_SOONG_NAMESPACES += \
++    $(LOCAL_PATH) \
++    hardware/motorola
+diff --git a/evolution.dependencies b/evolution.dependencies
+new file mode 100644
+index 0000000..0d4f101
+--- /dev/null
++++ b/evolution.dependencies
+@@ -0,0 +1,2 @@
++[
++]
+diff --git a/flash/common.sh b/flash/common.sh
+new file mode 100644
+index 0000000..466274d
+--- /dev/null
++++ b/flash/common.sh
+@@ -0,0 +1,87 @@
++# Shared by flash-rom.sh and restore-stock.sh.
++set -euo pipefail
++
++FLASH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
++TOP="$(cd "$FLASH_DIR/../../../.." && pwd)"
++STOCK="$TOP/monastockfirmware"
++FASTBOOT="${FASTBOOT:-fastboot}"
++
++trap 'echo; echo "FAILED at: $BASH_COMMAND" >&2; echo "Do not start the phone normally. Leave it connected, and keep this output." >&2' ERR
++
++die() { echo; echo "STOPPED: $*" >&2; exit 1; }
++say() { echo; echo "== $*"; }
++
++getvar() {
++    { timeout 20 "$FASTBOOT" getvar "$1" 2>&1 || true; } |
++        sed -n "s/^\((bootloader) \)\?$1: *//p" | head -1 | tr -d '\r'
++}
++
++# wait_mode yes|no: wait up to about 2 minutes for fastbootd (yes) or the bootloader (no).
++wait_mode() {
++    local end=$((SECONDS + ${WAIT_SECONDS:-120})) us
++    while [ "$SECONDS" -lt "$end" ]; do
++        sleep "${POLL_SECONDS:-3}"
++        [ "$(getvar product)" = mona ] || continue
++        us="$(getvar is-userspace)"
++        if [ "$1" = yes ] && [ "$us" = yes ]; then return 0; fi
++        if [ "$1" = no ] && [ "$us" != yes ]; then return 0; fi
++    done
++    return 1
++}
++
++# Say which build is about to be flashed.
++show_build() {
++    local v t k
++    v="$(sed -n 's/^ro.evolution.build.version=//p' "$1/product/etc/build.prop" 2>/dev/null | head -1 || true)"
++    t="$(sed -n 's/^PREVIOUS_BUILD_CONFIG := //p' "$1/previous_build_config.mk" 2>/dev/null | head -1 || true)"
++    k="$(grep -a -m1 -o 'Linux version [^ ]*' "$1/boot.img" | head -1 || true)"
++    echo "Build:  ${v:-unknown}"
++    echo "Type:   ${t:-unknown}"
++    echo "Kernel: ${k:-unknown}"
++}
++
++need_files() {
++    local f
++    for f in "$@"; do [ -s "$f" ] || die "missing file: $f"; done
++}
++
++# Read-only checks. Nothing is written before these pass.
++check_phone() {
++    command -v "$FASTBOOT" >/dev/null || die "fastboot not found"
++    local count list
++    list="$(timeout 20 "$FASTBOOT" devices 2>&1 || true)"
++    case "$list" in
++        *"no permissions"*) die "this computer has no USB permission for the phone (missing udev rule)" ;;
++    esac
++    count="$(printf '%s\n' "$list" | grep -c 'fastboot$' || true)"
++    [ "$count" = 1 ] || die "expected exactly 1 phone in fastboot mode, found $count"
++
++    [ "$(getvar is-userspace)" != yes ] ||
++        die "the phone is in fastbootd; run: fastboot reboot bootloader"
++
++    local product state
++    product="$(getvar product)"
++    [ "$product" = mona ] || die "this phone reports '$product', not 'mona'"
++
++    state="$(getvar securestate)"
++    echo "Phone: $product, lock state: ${state:-not reported}"
++    case "$state" in
++        *unlocked* | "") ;;
++        *) die "the bootloader is not unlocked" ;;
++    esac
++
++    SLOT="$(getvar current-slot)"
++    SLOT="${SLOT#_}"
++    echo "Active slot: $SLOT"
++    [ "$SLOT" = a ] ||
++        die "the active slot is '$SLOT'. Stock firmware only fills slot a, so check this first"
++}
++
++confirm_wipe() {
++    echo
++    echo "$1"
++    echo "This ERASES all apps, photos and files on the phone."
++    local answer
++    read -r -p "Type ERASE to continue: " answer
++    [ "$answer" = ERASE ] || die "nothing was changed"
++}
+diff --git a/flash/flash-rom.sh b/flash/flash-rom.sh
+new file mode 100755
+index 0000000..94881d4
+--- /dev/null
++++ b/flash/flash-rom.sh
+@@ -0,0 +1,36 @@
++#!/bin/bash
++# Flash the built ROM. Start with the phone in the bootloader (fastboot mode).
++# Does not touch the bootloader, modem or modem calibration partitions.
++source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
++
++OUT="$TOP/out/target/product/mona"
++BOOT_PARTS=(vbmeta vbmeta_system boot init_boot vendor_boot dtbo)
++SUPER_PARTS=(system system_ext product vendor vendor_dlkm system_dlkm)
++
++for p in "${BOOT_PARTS[@]}" "${SUPER_PARTS[@]}"; do need_files "$OUT/$p.img"; done
++# The built recovery lacks the vendor SELinux labels and did not start on
++# 2026-12-23, so use the stock one. Its fastbootd installs the system images.
++RECOVERY="$STOCK/recovery.img"
++need_files "$RECOVERY"
++check_phone
++show_build "$OUT"
++confirm_wipe "About to install the ROM from $OUT"
++
++say "1/3 Boot images"
++for p in "${BOOT_PARTS[@]}"; do "$FASTBOOT" flash "$p" "$OUT/$p.img"; done
++"$FASTBOOT" flash recovery "$RECOVERY"
++
++say "2/3 System images (the phone restarts into fastbootd, part of the stock recovery)"
++"$FASTBOOT" reboot fastboot || true
++wait_mode yes ||
++    die "fastbootd did not start. Go back to the bootloader and run restore-stock.sh"
++for p in "${SUPER_PARTS[@]}"; do "$FASTBOOT" flash "$p" "$OUT/$p.img"; done
++
++say "3/3 Wipe"
++"$FASTBOOT" reboot bootloader
++wait_mode no || die "lost the phone before the wipe. Go back to the bootloader and run this again"
++"$FASTBOOT" erase userdata
++"$FASTBOOT" erase metadata
++"$FASTBOOT" set_active a
++
++say "Done. Start the ROM with: fastboot reboot"
+diff --git a/flash/restore-stock.sh b/flash/restore-stock.sh
+new file mode 100755
+index 0000000..75f9a0e
+--- /dev/null
++++ b/flash/restore-stock.sh
+@@ -0,0 +1,29 @@
++#!/bin/bash
++# Put the stock Android 16 system back. Start with the phone in the bootloader.
++# Follows Motorola's flashfile.xml, minus the steps this ROM never changes:
++# partition table, bootloader, modem, and the modemst1/modemst2 erases.
++source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
++
++BOOT_PARTS=(vbmeta vbmeta_system boot init_boot vendor_boot dtbo recovery)
++CHUNKS=()
++for i in $(seq 0 24); do CHUNKS+=("$STOCK/super.img_sparsechunk.$i"); done
++
++for p in "${BOOT_PARTS[@]}"; do need_files "$STOCK/$p.img"; done
++need_files "${CHUNKS[@]}"
++check_phone
++confirm_wipe "About to restore stock Android 16 from $STOCK"
++
++"$FASTBOOT" oem fb_mode_set
++say "1/3 Boot images"
++for p in "${BOOT_PARTS[@]}"; do "$FASTBOOT" flash "$p" "$STOCK/$p.img"; done
++
++say "2/3 System (25 parts)"
++for c in "${CHUNKS[@]}"; do "$FASTBOOT" flash super "$c"; done
++
++say "3/3 Wipe"
++"$FASTBOOT" erase userdata
++"$FASTBOOT" erase metadata
++"$FASTBOOT" set_active a
++"$FASTBOOT" oem fb_mode_clear
++
++say "Done. Start stock with: fastboot reboot"
+diff --git a/flash/update-rom.sh b/flash/update-rom.sh
+new file mode 100755
+index 0000000..a864485
+--- /dev/null
++++ b/flash/update-rom.sh
+@@ -0,0 +1,29 @@
++#!/bin/bash
++# Update an already running ROM and keep its data. Start in the bootloader.
++# Only replaces the kernel, system, system_ext and product. Use flash-rom.sh if
++# the other boot images or the stock vendor parts changed.
++source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
++
++OUT="$TOP/out/target/product/mona"
++BOOT_PARTS=(boot)
++SUPER_PARTS=(system system_ext product)
++
++for p in "${BOOT_PARTS[@]}" "${SUPER_PARTS[@]}"; do need_files "$OUT/$p.img"; done
++check_phone
++echo
++echo "About to update the ROM from $OUT. Nothing is erased on purpose,"
++echo "but back up anything important."
++show_build "$OUT"
++for p in "${BOOT_PARTS[@]}" "${SUPER_PARTS[@]}"; do echo "  $p built $(date -r "$OUT/$p.img" '+%F %H:%M')"; done
++read -r -p "Type UPDATE to continue: " answer
++[ "$answer" = UPDATE ] || die "nothing was changed"
++
++say "Updating the kernel"
++for p in "${BOOT_PARTS[@]}"; do "$FASTBOOT" flash "$p" "$OUT/$p.img"; done
++
++say "Updating the system (the phone restarts into fastbootd first, which takes about a minute)"
++"$FASTBOOT" reboot fastboot || true
++wait_mode yes || die "fastbootd did not start. Only the kernel was updated, which works with the old system too; run: fastboot reboot"
++for p in "${SUPER_PARTS[@]}"; do "$FASTBOOT" flash "$p" "$OUT/$p.img"; done
++
++say "Done. Start the ROM with: fastboot reboot"
+diff --git a/init/stage1/init.mona.stage1.rc b/init/stage1/init.mona.stage1.rc
+new file mode 100644
+index 0000000..5f9bf68
+--- /dev/null
++++ b/init/stage1/init.mona.stage1.rc
+@@ -0,0 +1,12 @@
++#
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++
++# These stock vendor services are killed at startup (SIGSYS), because their
++# seccomp policies predate the system libraries of this release. init would
++# restart them every five seconds forever. Nothing depends on them.
++on post-fs
++    stop syshealthmon-service
++    stop vendor.qesdk-securitymgr
++    stop vendor.qsap.qapeservice
+diff --git a/lineage_mona.mk b/lineage_mona.mk
+index 7ec839a..8c1e263 100644
+--- a/lineage_mona.mk
++++ b/lineage_mona.mk
+@@ -22,6 +22,15 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+ # Inherit from mona device
+ $(call inherit-product, device/motorola/mona/device.mk)
+ 
++# Boot debugging: root ADB without authorisation. Never part of user builds.
++# Build with MONA_BOOT_DEBUG=false to leave it out of userdebug as well.
++MONA_BOOT_DEBUG ?= true
++ifneq ($(filter eng userdebug,$(TARGET_BUILD_VARIANT)),)
++ifeq ($(MONA_BOOT_DEBUG),true)
++include device/motorola/mona/debug/debug.mk
++endif
++endif
++
+ # Inherit some common Lineage stuff.
+ $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+ 
+@@ -35,5 +44,5 @@ PRODUCT_GMS_CLIENTID_BASE := android-motorola
+ 
+ PRODUCT_BUILD_PROP_OVERRIDES += \
+     DeviceProduct="mona_g" \
+-    BuildDesc="mona_g-user 16 W1VAS36.62-22-16-1-18 285398a-18976c release-keys MW-292" \
+-    BuildFingerprint="motorola/mona_g/mona:16/W1VAS36.62-22-16-1-18/285398a-18976c:user/release-keys"
++    BuildDesc="mona_g-user 16 W1VAS36.62-22-26-7-2-5 5019be-84075e release-keys MW-292" \
++    BuildFingerprint="motorola/mona_g/mona:16/W1VAS36.62-22-26-7-2-5/5019be-84075e:user/release-keys"
+diff --git a/product-stage1.prop b/product-stage1.prop
+new file mode 100644
+index 0000000..f5cb576
+--- /dev/null
++++ b/product-stage1.prop
+@@ -0,0 +1,34 @@
++# Audio
++audio.deep_buffer.media=true
++audio.sys.mute.latency.factor=2
++audio.sys.noisy.broadcast.delay=500
++audio.sys.offload.pstimeout.secs=3
++audio.sys.routing.latency=0
++ro.af.client_heap_size_kbyte=7168
++
++# Bluetooth
++bluetooth.device_id.vendor_id=0x001D
++bluetooth.profile.a2dp.source.enabled=true
++bluetooth.profile.asha.central.enabled=true
++bluetooth.profile.avrcp.controller.enabled=true
++bluetooth.profile.avrcp.target.enabled=true
++bluetooth.profile.bas.client.enabled=true
++bluetooth.profile.gatt.enabled=true
++bluetooth.profile.hfp.ag.enabled=true
++bluetooth.profile.hid.device.enabled=false
++bluetooth.profile.hid.host.enabled=true
++bluetooth.profile.map.server.enabled=true
++bluetooth.profile.opp.enabled=true
++bluetooth.profile.pan.nap.enabled=true
++bluetooth.profile.pan.panu.enabled=true
++bluetooth.profile.pbap.server.enabled=true
++
++# e-SIM
++masterclear.allow_retain_esim_profiles_after_fdr=true
++ro.telephony.esim_slot_id=1
++
++# Google
++ro.opa.device_model_id=motorola-mona
++
++# Radio
++ro.telephony.default_network=26,26
+diff --git a/recovery/init.recovery.qcom.rc b/recovery/init.recovery.qcom.rc
+new file mode 100644
+index 0000000..7cb5ea6
+--- /dev/null
++++ b/recovery/init.recovery.qcom.rc
+@@ -0,0 +1,18 @@
++#
++# SPDX-FileCopyrightText: The Linux Foundation
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: BSD-3-Clause
++#
++
++on init
++    setprop sys.usb.configfs 1
++
++on property:ro.boot.usbcontroller=*
++    setprop sys.usb.controller ${ro.boot.usbcontroller}
++    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode
++    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
++    wait /sys/class/udc/${ro.boot.usbcontroller} 1
++
++on fs
++    wait /dev/block/platform/soc/${ro.boot.bootdevice}
++    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+diff --git a/recovery/recovery.fstab b/recovery/recovery.fstab
+new file mode 100644
+index 0000000..e6e8af8
+--- /dev/null
++++ b/recovery/recovery.fstab
+@@ -0,0 +1,24 @@
++# Recovery fstab for mona, derived from the stock /vendor/etc/fstab.qcom.
++#<src>  <mnt_point>  <type>  <mnt_flags and options>  <fs_mgr_flags>
++system /system erofs ro wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
++system /system ext4 ro,barrier=1,discard wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
++system_ext /system_ext erofs ro wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
++system_ext /system_ext ext4 ro,barrier=1,discard wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
++product /product erofs ro wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
++product /product ext4 ro,barrier=1,discard wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
++vendor /vendor erofs ro wait,slotselect,avb=vbmeta,logical,first_stage_mount
++vendor /vendor ext4 ro,barrier=1,discard wait,slotselect,avb=vbmeta,logical,first_stage_mount
++vendor_dlkm /vendor_dlkm erofs ro wait,slotselect,avb=vbmeta,logical,first_stage_mount
++vendor_dlkm /vendor_dlkm ext4 ro,barrier=1,discard wait,slotselect,avb=vbmeta,logical,first_stage_mount
++system_dlkm /system_dlkm erofs ro wait,slotselect,avb=vbmeta,logical,first_stage_mount
++system_dlkm /system_dlkm ext4 ro,barrier=1,discard wait,slotselect,avb=vbmeta,logical,first_stage_mount
++/dev/block/by-name/boot /boot emmc defaults slotselect,avb=vbmeta,first_stage_mount
++/dev/block/by-name/init_boot /init_boot emmc defaults slotselect,avb=vbmeta,first_stage_mount
++/dev/block/by-name/vendor_boot /vendor_boot emmc defaults slotselect,avb=vbmeta,first_stage_mount
++/dev/block/by-name/dtbo /dtbo emmc defaults slotselect,avb=vbmeta,first_stage_mount
++/dev/block/by-name/recovery /recovery emmc defaults slotselect,avb=vbmeta,first_stage_mount
++/dev/block/by-name/metadata /metadata f2fs noatime,nosuid,nodev,discard wait,check,formattable,first_stage_mount
++/dev/block/bootdevice/by-name/userdata /data f2fs noatime,nosuid,nodev,discard,reserve_root=32768,resgid=1065,fsync_mode=nobarrier,inlinecrypt latemount,wait,check,formattable,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized+wrappedkey_v0,keydirectory=/metadata/vold/metadata_encryption,metadata_encryption=aes-256-xts:wrappedkey_v0,quota,reservedsize=128M,sysfs_path=/sys/devices/platform/soc/1d84000.ufshc,checkpoint=fs
++/dev/block/by-name/misc /misc emmc defaults defaults
++/devices/platform/soc/8804000.sdhci/mmc_host* auto auto defaults wait,voldmanaged=sdcard1:auto
++/devices/platform/soc/*.ssusb/*.dwc3/xhci-hcd.*.auto* /storage/usbotg vfat nosuid,nodev wait,voldmanaged=usbotg:auto
+diff --git a/resource-overlay/stage1/Frameworks/Android.bp b/resource-overlay/stage1/Frameworks/Android.bp
+new file mode 100644
+index 0000000..7565662
+--- /dev/null
++++ b/resource-overlay/stage1/Frameworks/Android.bp
+@@ -0,0 +1,9 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "FrameworksResMona",
++    product_specific: true,
++}
+diff --git a/resource-overlay/stage1/Frameworks/AndroidManifest.xml b/resource-overlay/stage1/Frameworks/AndroidManifest.xml
+new file mode 100644
+index 0000000..8da3029
+--- /dev/null
++++ b/resource-overlay/stage1/Frameworks/AndroidManifest.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++          package="android.overlay.mona">
++    <overlay android:targetPackage="android"
++             android:isStatic="true"
++             android:priority="600" />
++</manifest>
+diff --git a/resource-overlay/stage1/Frameworks/res/values/config.xml b/resource-overlay/stage1/Frameworks/res/values/config.xml
+new file mode 100644
+index 0000000..f9cd5ec
+--- /dev/null
++++ b/resource-overlay/stage1/Frameworks/res/values/config.xml
+@@ -0,0 +1,43 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- Values from mona's stock product overlays. Brightness, refresh rate and
++     power profile come from the overlays inside the stock vendor image. -->
++<resources>
++    <!-- Display -->
++    <string name="config_mainBuiltInDisplayCutout" translatable="false">M -45,0 L 45,0 L 45,115 L -45,115 Z</string>
++    <dimen name="rounded_corner_radius">105px</dimen>
++    <dimen name="status_bar_height_landscape">28dp</dimen>
++    <dimen name="status_bar_height_portrait">115px</dimen>
++    <bool name="config_setColorTransformAccelerated">true</bool>
++    <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
++
++    <!-- Doze -->
++    <bool name="config_dozeAfterScreenOffByDefault">true</bool>
++    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
++    <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">true</bool>
++    <bool name="config_powerDecoupleInteractiveModeFromDisplay">true</bool>
++    <integer name="config_screenBrightnessDoze">17</integer>
++
++    <!-- Telephony -->
++    <string name="config_mms_user_agent" translatable="false">motogstylus2025</string>
++    <string name="config_mms_user_agent_profile_url" translatable="false">http://uaprof.motorola.com/phoneconfig/motov1/Profile/motov1.rdf</string>
++    <string-array name="config_telephonyEuiccDeviceCapabilities" translatable="false">
++        <item>gsm,9</item>
++        <item>utran,9</item>
++        <item>eutran,16</item>
++        <item>nfc,16</item>
++    </string-array>
++    <integer-array name="non_removable_euicc_slots">
++        <item>1</item>
++    </integer-array>
++
++    <!-- Wi-Fi calling. The stock vendor overlay points these at
++         vendor.qti.iwlan, which is in the stock vendor image. Left empty until
++         that has been tested with Android 17. -->
++    <string name="config_qualified_networks_service_package" translatable="false"></string>
++    <string name="config_wlan_data_service_package" translatable="false"></string>
++    <string name="config_wlan_network_service_package" translatable="false"></string>
++</resources>
+diff --git a/resource-overlay/stage1/Settings/Android.bp b/resource-overlay/stage1/Settings/Android.bp
+new file mode 100644
+index 0000000..a788f81
+--- /dev/null
++++ b/resource-overlay/stage1/Settings/Android.bp
+@@ -0,0 +1,9 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "SettingsResMona",
++    product_specific: true,
++}
+diff --git a/resource-overlay/stage1/Settings/AndroidManifest.xml b/resource-overlay/stage1/Settings/AndroidManifest.xml
+new file mode 100644
+index 0000000..bb37886
+--- /dev/null
++++ b/resource-overlay/stage1/Settings/AndroidManifest.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++          package="com.android.settings.overlay.mona">
++    <overlay android:targetPackage="com.android.settings"
++             android:isStatic="true"
++             android:priority="600" />
++</manifest>
+diff --git a/resource-overlay/stage1/Settings/res/values/config.xml b/resource-overlay/stage1/Settings/res/values/config.xml
+new file mode 100644
+index 0000000..17b787d
+--- /dev/null
++++ b/resource-overlay/stage1/Settings/res/values/config.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Shown on the Android version and Model pages. -->
++    <string name="build_maintainer_summary" translatable="false">Rocket Dog</string>
++    <!-- Opened by the Support button on the Model page. -->
++    <string name="build_maintainer_donate_url" translatable="false">https://t.me/rocketdotdog</string>
++</resources>
+diff --git a/resource-overlay/stage1/SystemUI/Android.bp b/resource-overlay/stage1/SystemUI/Android.bp
+new file mode 100644
+index 0000000..e324d49
+--- /dev/null
++++ b/resource-overlay/stage1/SystemUI/Android.bp
+@@ -0,0 +1,9 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "SystemUIResMona",
++    product_specific: true,
++}
+diff --git a/resource-overlay/stage1/SystemUI/AndroidManifest.xml b/resource-overlay/stage1/SystemUI/AndroidManifest.xml
+new file mode 100644
+index 0000000..b059fb0
+--- /dev/null
++++ b/resource-overlay/stage1/SystemUI/AndroidManifest.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++          package="com.android.systemui.overlay.mona">
++    <overlay android:targetPackage="com.android.systemui"
++             android:isStatic="true"
++             android:priority="600" />
++</manifest>
+diff --git a/resource-overlay/stage1/SystemUI/res/values/config.xml b/resource-overlay/stage1/SystemUI/res/values/config.xml
+new file mode 100644
+index 0000000..241a583
+--- /dev/null
++++ b/resource-overlay/stage1/SystemUI/res/values/config.xml
+@@ -0,0 +1,20 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- Values from mona's stock SystemUI product overlay. -->
++<resources>
++    <bool name="config_enableDisplayCutoutProtection">true</bool>
++    <string name="config_frontBuiltInDisplayCutoutProtection" translatable="false">M 571,59 a 39,39 0 1 0 78,0 a 39,39 0 1 0 -78,0 Z</string>
++    <string name="config_protectedCameraId" translatable="false">1</string>
++    <bool name="doze_display_state_supported">true</bool>
++    <dimen name="rounded_corner_content_padding">27px</dimen>
++
++    <!-- The panel lights the fingerprint sensor area on request. -->
++    <bool name="config_udfpsMotoLocalHbm">true</bool>
++
++    <!-- Size of a pixel in microns: 25400 / 448 dpi, as reported by the panel. Sizes the
++         fingerprint icon. -->
++    <item name="pixel_pitch" format="float" type="dimen">56.7</item>
++</resources>
+diff --git a/resource-overlay/stage1/Telephony/Android.bp b/resource-overlay/stage1/Telephony/Android.bp
+new file mode 100644
+index 0000000..3436460
+--- /dev/null
++++ b/resource-overlay/stage1/Telephony/Android.bp
+@@ -0,0 +1,9 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "TelephonyResMona",
++    product_specific: true,
++}
+diff --git a/resource-overlay/stage1/Telephony/AndroidManifest.xml b/resource-overlay/stage1/Telephony/AndroidManifest.xml
+new file mode 100644
+index 0000000..dfbdfb3
+--- /dev/null
++++ b/resource-overlay/stage1/Telephony/AndroidManifest.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++          package="com.android.phone.overlay.mona">
++    <overlay android:targetPackage="com.android.phone"
++             android:isStatic="true"
++             android:priority="600" />
++</manifest>
+diff --git a/resource-overlay/stage1/Telephony/res/values/config.xml b/resource-overlay/stage1/Telephony/res/values/config.xml
+new file mode 100644
+index 0000000..84ebd33
+--- /dev/null
++++ b/resource-overlay/stage1/Telephony/res/values/config.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Use Qualcomm's IMS app, from ../mona-ims, for calls and SMS over IMS. -->
++    <string name="config_ims_mmtel_package" translatable="false">org.codeaurora.ims</string>
++    <string name="config_ims_rcs_package" translatable="false">org.codeaurora.ims</string>
++</resources>
+diff --git a/resource-overlay/stage1/Wifi/Android.bp b/resource-overlay/stage1/Wifi/Android.bp
+new file mode 100644
+index 0000000..ab1f1e5
+--- /dev/null
++++ b/resource-overlay/stage1/Wifi/Android.bp
+@@ -0,0 +1,9 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "WifiResMona",
++    product_specific: true,
++}
+diff --git a/resource-overlay/stage1/Wifi/AndroidManifest.xml b/resource-overlay/stage1/Wifi/AndroidManifest.xml
+new file mode 100644
+index 0000000..660d3dd
+--- /dev/null
++++ b/resource-overlay/stage1/Wifi/AndroidManifest.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++          package="com.android.wifi.resources.overlay.mona">
++    <overlay android:targetPackage="com.android.wifi.resources"
++             android:targetName="WifiCustomization"
++             android:isStatic="true"
++             android:priority="600" />
++</manifest>
+diff --git a/resource-overlay/stage1/Wifi/res/values/config.xml b/resource-overlay/stage1/Wifi/res/values/config.xml
+new file mode 100644
+index 0000000..c628748
+--- /dev/null
++++ b/resource-overlay/stage1/Wifi/res/values/config.xml
+@@ -0,0 +1,32 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- Values from mona's stock Wi-Fi overlays, which target Google's Wi-Fi package. -->
++<resources>
++    <!-- Bands -->
++    <bool name="config_wifi5ghzSupport">true</bool>
++    <bool name="config_wifi6ghzSupport">true</bool>
++
++    <!-- Client -->
++    <bool name="config_wifiSaeH2eSupported">true</bool>
++    <bool name="config_wifi_background_scan_support">true</bool>
++    <bool name="config_wifi_connected_mac_randomization_supported">true</bool>
++    <bool name="config_wifi_fast_bss_transition_enabled">true</bool>
++    <bool name="config_wifi_p2p_mac_randomization_supported">true</bool>
++    <bool name="config_wifi_revert_country_code_on_cellular_loss">true</bool>
++    <bool name="config_wifiUpdateCountryCodeFromScanResultGeneric">true</bool>
++    <string name="config_wifi_tcp_buffers" translatable="false">524288,2097152,4194304,262144,524288,1048576</string>
++
++    <!-- Hotspot -->
++    <bool name="config_wifiSoftap6ghzSupported">false</bool>
++    <bool name="config_wifiSoftapHeSuBeamformeeSupported">true</bool>
++    <bool name="config_wifiSoftapHeSuBeamformerSupported">true</bool>
++    <bool name="config_wifiSoftapIeee80211axSupported">true</bool>
++    <bool name="config_wifi_softap_acs_supported">true</bool>
++    <bool name="config_wifi_softap_ieee80211ac_supported">true</bool>
++    <bool name="config_wifi_softap_sae_supported">true</bool>
++    <integer name="config_wifiHardwareSoftapMaxClientCount">10</integer>
++    <string name="config_wifiSoftap5gChannelList" translatable="false">36-161</string>
++</resources>
+diff --git a/system_ext-stage1.prop b/system_ext-stage1.prop
+new file mode 100644
+index 0000000..e545acb
+--- /dev/null
++++ b/system_ext-stage1.prop
+@@ -0,0 +1,10 @@
++# Bluetooth
++bluetooth.device.class_of_device=90,2,12
++bluetooth.leaudio.dual_bidirection_swb.supported=true
++bluetooth.profile.pbap.sim.enabled=true
++bluetooth.profile.sap.server.enabled=true
++persist.bluetooth.leaudio.allow.multiple.context=false
++persist.bluetooth.leaudio.bypass_allow_list=false
++persist.bluetooth.leaudio.notify.idle.during.call=true
++persist.bluetooth.leaudio_offload.disabled=false
++ro.bluetooth.leaudio_offload.supported=true

@@ -1,0 +1,71 @@
+diff --git a/res/values/evolution_strings.xml b/res/values/evolution_strings.xml
+index 2fb7ad0c650..5a821754db7 100644
+--- a/res/values/evolution_strings.xml
++++ b/res/values/evolution_strings.xml
+@@ -9,7 +9,8 @@
+ 
+     <!-- Android version screen, build maintainer -->
+     <string name="build_maintainer_label">Maintained by</string>
+-    <string name="build_maintainer">Build maintainer</string>
++    <string name="build_maintainer">Build Maintainer</string>
++    <string name="build_maintainer_purpose" translatable="false">The name of the person who maintains this build</string>
+     <string name="build_maintainer_summary" translatable="false">Unknown</string>
+     <string name="build_maintainer_donate_url" translatable="false">https://linktr.ee/joeyhuab</string>
+     <string name="maintainer_link_github">GitHub profile</string>
+diff --git a/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt
+new file mode 100644
+index 00000000000..5537db7669a
+--- /dev/null
++++ b/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt
+@@ -0,0 +1,39 @@
++/*
++ * SPDX-FileCopyrightText: Evolution X
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.settings.deviceinfo.firmwareversion
++
++import android.content.Context
++import androidx.preference.Preference
++import com.android.settings.R
++import com.android.settingslib.metadata.PreferenceMetadata
++import com.android.settingslib.metadata.PreferenceSummaryProvider
++import com.android.settingslib.preference.PreferenceBinding
++
++/** Maintainer name on the Android version screen, set by the build_maintainer_summary overlay. */
++class BuildMaintainerPreference :
++    PreferenceMetadata, PreferenceSummaryProvider, PreferenceBinding {
++
++    override val key: String
++        get() = "build_maintainer"
++
++    override val purpose: Int
++        get() = R.string.build_maintainer_purpose
++
++    override val title: Int
++        get() = R.string.build_maintainer
++
++    override val indexable
++        get() = false
++
++    override fun bind(preference: Preference, metadata: PreferenceMetadata) {
++        super.bind(preference, metadata)
++        preference.isSelectable = false
++        preference.isCopyingEnabled = true
++    }
++
++    override fun getSummary(context: Context): CharSequence? =
++        context.getString(R.string.build_maintainer_summary)
++}
+diff --git a/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt b/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
+index f146bdf43a0..3e64f28d505 100644
+--- a/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
++++ b/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
+@@ -72,6 +72,7 @@ open class FirmwareVersionScreen : PreferenceScreenMixin, PreferenceSummaryProvi
+         preferenceHierarchy(context) {
+             +EvolutionXLogoPreference()
+             +AboutDeviceNamePreference()
++            +BuildMaintainerPreference()
+             +FirmwareVersionDetailPreference()
+             +LineageVersionDetailPreference()
+             +SecurityPatchLevelPreference()

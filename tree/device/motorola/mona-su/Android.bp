@@ -1,0 +1,21 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Installed by lineage_mona_su only. The kernel looks for its manager in
+// /data/app, so this is a plain file that mona_su_setup installs from.
+prebuilt_etc {
+    name: "mona_su_manager_apk",
+    src: "KernelSU-Next.apk",
+    filename: "KernelSU-Next.apk",
+    sub_dir: "mona-su",
+    product_specific: true,
+}
+
+sh_binary {
+    name: "mona_su_setup",
+    src: "mona_su_setup.sh",
+    init_rc: ["mona_su_setup.rc"],
+    product_specific: true,
+}

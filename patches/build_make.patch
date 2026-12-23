@@ -1,0 +1,28 @@
+diff --git a/core/Makefile b/core/Makefile
+index 2827850539..af10b80d4e 100644
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -7210,7 +7210,9 @@ endif
+ ifdef BOARD_SYSTEM_DLKMIMAGE_EROFS_COMPRESS_HINTS
+ 	$(hide) cp $(BOARD_SYSTEM_DLKMIMAGE_EROFS_COMPRESS_HINTS) $(zip_root)/META/system_dlkm_erofs_compress_hints.txt
+ endif
+-ifneq ($(INSTALLED_VENDOR_BOOTIMAGE_TARGET),)
++# A prebuilt vendor_boot has no VENDOR_BOOT/RAMDISK. Running fs_config on the
++# missing directory would walk the whole source tree instead.
++ifeq ($(BUILDING_VENDOR_BOOT_IMAGE),true)
+ 	$(call fs_config,$(zip_root)/VENDOR_BOOT/RAMDISK,) > $(zip_root)/META/vendor_boot_filesystem_config.txt
+ endif
+ ifneq ($(INSTALLED_RECOVERYIMAGE_TARGET),)
+diff --git a/envsetup.sh b/envsetup.sh
+index 4aa723e2e7..36c0925303 100644
+--- a/envsetup.sh
++++ b/envsetup.sh
+@@ -1341,7 +1341,7 @@ function setup_ccache() {
+             [ -z "${CCACHE_DIR}" ] && export CCACHE_DIR="$HOME/.ccache"
+             echo "ccache directory found, CCACHE_DIR set to: $CCACHE_DIR" >&2
+ 
+-            CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-40G}"
++            CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-100G}"
+             DIRECT_MODE="${DIRECT_MODE:-false}"
+ 
+             $CCACHE_EXEC -o compression=true -o direct_mode="${DIRECT_MODE}" -M "${CCACHE_MAXSIZE}" \

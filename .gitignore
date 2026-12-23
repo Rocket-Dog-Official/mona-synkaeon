@@ -1,0 +1,15 @@
+# Safety net: none of these may ever be committed.
+keys/
+*.pk8
+*.pem
+*.jks
+*.keystore
+*.tar
+*.tar.gz
+*.zip
+*.img
+*.apk
+*.apex
+*.jar
+*.so
+Image

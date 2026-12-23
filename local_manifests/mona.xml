@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Motorola moto g stylus - 2025 (mona) / sm6475 -->
+  <project path="device/motorola/mona" name="LineageOS/android_device_motorola_mona" remote="github" revision="refs/heads/lineage-24.0" />
+  <project path="device/motorola/sm6475-common" name="LineageOS/android_device_motorola_sm6475-common" remote="github" revision="refs/heads/lineage-24.0" />
+  <project path="hardware/motorola" name="LineageOS/android_hardware_motorola" remote="github" revision="refs/heads/lineage-24.0" />
+  <project path="kernel/motorola/sm6475" name="LineageOS/android_kernel_motorola_sm6475" remote="github" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project path="kernel/motorola/sm6475-modules" name="LineageOS/android_kernel_motorola_sm6475-modules" remote="github" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project path="kernel/motorola/sm6475-devicetrees" name="LineageOS/android_kernel_motorola_sm6475-devicetrees" remote="github" revision="refs/heads/lineage-24.0" />
+</manifest>
