@@ -1,3 +1,65 @@
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index ca32a026a1f3..568b7c37cd3b 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -8098,42 +8098,49 @@ public final class Settings {
+          * 4 - fully rounded, and a circle for the small tiles
+          * @hide
+          */
++        @android.annotation.Hide
+         public static final String QS_TILE_SHAPE = "qs_tile_shape";
+ 
+         /**
+          * Gradient on QS tiles
+          * @hide
+          */
++        @android.annotation.Hide
+         public static final String QS_TILE_GRADIENT = "qs_tile_gradient";
+ 
+         /**
+          * Gradient on QS brightness slider
+          * @hide
+          */
++        @android.annotation.Hide
+         public static final String QS_BRIGHTNESS_SLIDER_GRADIENT = "qs_brightness_slider_gradient";
+ 
+         /**
+          * Gradient on Volume slider
+          * @hide
+          */
++        @android.annotation.Hide
+         public static final String VOLUME_SLIDER_GRADIENT = "volume_slider_gradient";
+ 
+         /**
+          * Gradient color mode
+          * @hide
+          */
++        @android.annotation.Hide
+         public static final String CUSTOM_GRADIENT_COLOR_MODE = "custom_gradient_color_mode";
+ 
+         /**
+          * Gradient start color
+          * @hide
+          */
++        @android.annotation.Hide
+         public static final String CUSTOM_GRADIENT_START_COLOR = "custom_gradient_start_color";
+ 
+         /**
+          * Gradient end color
+          * @hide
+          */
++        @android.annotation.Hide
+         public static final String CUSTOM_GRADIENT_END_COLOR = "custom_gradient_end_color";
+ 
+         /**
+@@ -8142,6 +8149,7 @@ public final class Settings {
+          * on sliders), rotated counter-clockwise from there
+          * @hide
+          */
++        @android.annotation.Hide
+         public static final String CUSTOM_GRADIENT_ANGLE = "custom_gradient_angle";
+ 
+         /**
 diff --git a/packages/SystemUI/res/values/lineage_config.xml b/packages/SystemUI/res/values/lineage_config.xml
 index 6a9c6760e7b7..d6122eaea6e4 100644
 --- a/packages/SystemUI/res/values/lineage_config.xml
@@ -245,16 +307,3 @@ index 9ee27f5c2c29..9c4180080e6e 100644
                          if (mAllowGesture) {
                              if (mBackAnimation == null) {
                                  pilferPointers(ev.getDisplayId());
-diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/ThemedStatusIcon.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/ThemedStatusIcon.kt
-index 924829fbc1fc..bcc043b43d45 100644
---- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/ThemedStatusIcon.kt
-+++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/ThemedStatusIcon.kt
-@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.ImageBitmap
- import androidx.compose.ui.graphics.asImageBitmap
- import androidx.compose.ui.platform.LocalConfiguration
- import androidx.compose.ui.platform.LocalContext
--import com.android.systemui.res.R
-+import com.android.settingslib.R
- import org.json.JSONObject
- 
- private const val TAG = "ThemedStatusIcon"

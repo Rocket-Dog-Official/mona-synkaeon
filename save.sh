@@ -2,7 +2,7 @@
 # Copies the current mona work from the Evolution X source into this folder.
 # Usage: ./save.sh [source folder]     It never changes the source.
 set -euo pipefail
-SRC=$(realpath "${1:-/media/rocketdog/SSD/android/evox-mona}")
+SRC=$(realpath "${1:-/run/media/rocketdog/SSD/android/evox-mona}")
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$SRC/build/envsetup.sh" ] || { echo "Not an Evolution X source folder: $SRC"; exit 1; }
 

@@ -200,10 +200,10 @@ index 692a487..cef852b 100644
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 diff --git a/README-evolution.md b/README-evolution.md
 new file mode 100644
-index 0000000..5e2ea40
+index 0000000..57f57f6
 --- /dev/null
 +++ b/README-evolution.md
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,162 @@
 +# mona on Evolution X (Android 17): stage 1
 +
 +Goal of this stage: get Android 17 to boot. It builds system, system_ext,
@@ -331,7 +331,9 @@ index 0000000..5e2ea40
 +
 +`userdebug` and `eng` builds include `debug/`: root ADB without authorisation,
 +early USB ADB, and the logs of the last three boots in `/metadata/mona-bootlog`
-+(`boot.0` is the newest). `user` builds never include it. To leave it out of
++(`boot.0` is the newest). ADB and the logs saved in `/data/misc/logd` are turned on
++again at every boot, also after they were turned off in Settings. `user` builds
++never include any of this. To leave it out of
 +`userdebug`, build with `MONA_BOOT_DEBUG=false`.
 +
 +If ADB never appears, go to recovery without powering the phone off, and read
@@ -415,10 +417,10 @@ index 0000000..23239ba
 +    mona_bootlog
 diff --git a/debug/mona_bootlog.rc b/debug/mona_bootlog.rc
 new file mode 100644
-index 0000000..2717453
+index 0000000..df20db7
 --- /dev/null
 +++ b/debug/mona_bootlog.rc
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,29 @@
 +# Boot debugging, eng and userdebug builds only. See debug.mk.
 +
 +# /metadata is the first writable partition to come up and is not encrypted, so
@@ -442,6 +444,12 @@ index 0000000..2717453
 +# init.mmi.usb.sh to restore it. Do not depend on that to get ADB.
 +on boot
 +    setprop sys.usb.config adb
++
++# Android remembers when ADB or saved logs are turned off in Settings. Turn both
++# on again at every boot, so that this build can always be debugged.
++on property:sys.boot_completed=1
++    setprop persist.logd.logpersistd logcatd
++    exec_background u:r:su:s0 root root -- /system/bin/settings put global adb_enabled 1
 diff --git a/debug/mona_bootlog.sh b/debug/mona_bootlog.sh
 new file mode 100644
 index 0000000..187d2b9
