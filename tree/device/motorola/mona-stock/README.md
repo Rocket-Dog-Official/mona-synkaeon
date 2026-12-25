@@ -10,6 +10,7 @@ and vendor blobs.
 | `Image` | kernel unpacked from `boot.img` (6.6.118-android15-8, GKI) |
 | `vendor_boot.img`, `dtbo.img` | copied from the firmware package |
 | `vendor.img`, `vendor_dlkm.img`, `system_dlkm.img` | slot A partitions unpacked from `super.img_sparsechunk.*` |
+| `qcrilNr.db` | `/etc/qcril_database/qcrilNr.db` in `vendor.img`, changed at build time by `device/motorola/mona/radio` |
 | `sepolicy/` | six files from `/etc/selinux` in `vendor.img`, added to our recovery by `device/motorola/mona/recovery/prepare-recovery.sh` |
 
 These files belong together. When updating the firmware, replace all of

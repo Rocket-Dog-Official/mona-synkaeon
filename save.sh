@@ -16,7 +16,8 @@ FOLDERS="device/motorola/mona-ims device/motorola/mona-stock device/motorola/mon
 # Single files outside those folders. Never add anything from evolution-priv/keys.
 FILES="kernel/motorola/.find-ignore vendor/evolution-priv/generate-keys.sh"
 # Too large or copyrighted: only their checksums are saved.
-SKIP=(! -name '*.img' ! -name '*.apk' ! -name Image ! -path '*/mona-stock/sepolicy/*')
+SKIP=(! -name '*.img' ! -name '*.apk' ! -name Image ! -path '*/mona-stock/sepolicy/*'
+      ! -path '*/mona-stock/qcrilNr.db')
 
 TMP=$(mktemp -d)
 trap 'rm -rf -- "${TMP:?}"' EXIT
@@ -48,7 +49,7 @@ cd "$SRC"
 done
 find device/motorola/mona-stock device/motorola/mona-su vendor/motorola/mona-ims -type f \
     \( -path 'vendor/*' -o -name '*.img' -o -name '*.apk' -o -name Image \
-    -o -path '*/mona-stock/sepolicy/*' \) -print0 |
+    -o -path '*/mona-stock/sepolicy/*' -o -path '*/mona-stock/qcrilNr.db' \) -print0 |
     sort -z | xargs -0 sha256sum > "$TMP/left-out.sha256"
 cp .repo/local_manifests/mona.xml "$TMP/local_manifests/"
 # The exact version of every project, to rebuild the same source later.

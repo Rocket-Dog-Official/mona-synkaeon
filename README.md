@@ -28,7 +28,7 @@ How the ROM works, how to flash it and what each change is for is described in
 | --- | --- | --- |
 | `vendor/evolution-priv/keys/` | Signing keys. **Never upload them** | Your private backup |
 | Modem backup | Unique to one phone. **Never upload it** | Your private backup |
-| `mona-stock/*.img`, `mona-stock/Image`, `mona-stock/sepolicy/` | Motorola's, and too large | Firmware `W1VAS36.62-22-26-7-2-5`; see `mona-stock/README.md` |
+| `mona-stock/*.img`, `mona-stock/Image`, `mona-stock/sepolicy/`, `mona-stock/qcrilNr.db` | Motorola's, and too large | Firmware `W1VAS36.62-22-26-7-2-5`; see `mona-stock/README.md` |
 | `vendor/motorola/mona-ims/` | Motorola's calling files | Made by `mona-ims/extract-files.py` from the same firmware |
 | `mona-su/Image`, `mona-su/KernelSU-Next.apk` | Other people's downloads | See `mona-su/README.md` |
 

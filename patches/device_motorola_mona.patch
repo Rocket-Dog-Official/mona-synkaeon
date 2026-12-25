@@ -516,10 +516,10 @@ index 0000000..187d2b9
 +fsync "$CUR"/*.txt* 2>/dev/null
 +exit 0
 diff --git a/device.mk b/device.mk
-index 928f035..088ed4e 100644
+index 928f035..ee479c3 100644
 --- a/device.mk
 +++ b/device.mk
-@@ -1,91 +1,116 @@
+@@ -1,91 +1,123 @@
  #
 -# Copyright (C) 2022 The LineageOS Project
 -#
@@ -561,21 +561,21 @@ index 928f035..088ed4e 100644
 -PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 +PRODUCT_AAPT_PREF_CONFIG := 450dpi
 +PRODUCT_AAPT_PREBUILT_DPI := xxhdpi xhdpi hdpi
-+
-+# Project quotas and casefolding for emulated storage
-+$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
-+
-+# Generic ramdisk (init_boot)
-+$(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
  
 -BOARD_SHIPPING_API_LEVEL := 31
 -PRODUCT_SHIPPING_API_LEVEL := 34
-+# Virtual A/B
-+PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
-+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
++# Project quotas and casefolding for emulated storage
++$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
  
 -# Inherit from motorola sm6475-common
 -$(call inherit-product, device/motorola/sm6475-common/common.mk)
++# Generic ramdisk (init_boot)
++$(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
++
++# Virtual A/B
++PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
++$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
++
 +AB_OTA_POSTINSTALL_CONFIG += \
 +    RUN_POSTINSTALL_system=true \
 +    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
@@ -654,8 +654,7 @@ index 928f035..088ed4e 100644
 +    MotoActions
 +
 +# Overlays
- PRODUCT_PACKAGES += \
--    vendor.lineage.powershare-service.default
++PRODUCT_PACKAGES += \
 +    FrameworksResMona \
 +    SettingsResMona \
 +    SystemUIResMona \
@@ -665,6 +664,14 @@ index 928f035..088ed4e 100644
 +# Partitions
 +PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
 +PRODUCT_USE_DYNAMIC_PARTITIONS := true
++
++# Radio (receive texts without Qualcomm's telephony app)
+ PRODUCT_PACKAGES += \
+-    vendor.lineage.powershare-service.default
++    qcrilNrDb_mona
++
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/radio/init.mona.radio.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.mona.radio.rc
  
 -$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/power_supply/wireless/device/tx_mode)
 +# RAM Boost (Settings > System)
@@ -1021,6 +1028,75 @@ index 0000000..63872d5
 +
 +# Radio
 +ro.telephony.default_network=26,26
+diff --git a/radio/Android.bp b/radio/Android.bp
+new file mode 100644
+index 0000000..c0573b2
+--- /dev/null
++++ b/radio/Android.bp
+@@ -0,0 +1,27 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++// The stock modem driver's settings, with the changes in qcrilNr.sql.
++// init.mona.radio.rc puts it in place of the stock vendor image's copy.
++genrule {
++    name: "mona_qcrilNr_db",
++    srcs: [
++        ":mona_stock_qcrilNr_db",
++        "qcrilNr.sql",
++    ],
++    tools: ["sqlite3"],
++    cmd: "cp $(location :mona_stock_qcrilNr_db) $(out) && " +
++        "chmod u+w $(out) && " +
++        "$(location sqlite3) -batch -bail $(out) < $(location qcrilNr.sql)",
++    out: ["qcrilNr.db"],
++}
++
++prebuilt_etc {
++    name: "qcrilNrDb_mona",
++    filename: "qcrilNr.db",
++    src: ":mona_qcrilNr_db",
++    relative_install_path: "mona",
++    system_ext_specific: true,
++}
+diff --git a/radio/init.mona.radio.rc b/radio/init.mona.radio.rc
+new file mode 100644
+index 0000000..c043d96
+--- /dev/null
++++ b/radio/init.mona.radio.rc
+@@ -0,0 +1,12 @@
++#
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++
++# The modem driver creates its database from this template when it has none.
++# The vendor's init.qcom.rc has just copied the stock one here (vendor actions
++# run before ours). Ours lets incoming texts through, see qcrilNr.sql.
++on post-fs-data
++    copy /system_ext/etc/mona/qcrilNr.db /data/vendor/radio/qcrilNr_prebuilt.db
++    chown radio radio /data/vendor/radio/qcrilNr_prebuilt.db
++    chmod 0660 /data/vendor/radio/qcrilNr_prebuilt.db
+diff --git a/radio/qcrilNr.sql b/radio/qcrilNr.sql
+new file mode 100644
+index 0000000..96ae062
+--- /dev/null
++++ b/radio/qcrilNr.sql
+@@ -0,0 +1,12 @@
++--
++-- SPDX-FileCopyrightText: The LineageOS Project
++-- SPDX-License-Identifier: Apache-2.0
++--
++
++-- With this on, the modem driver holds every incoming text until Qualcomm's
++-- QtiTelephony app, which is not in this ROM, reports that the UI is ready.
++UPDATE qcril_properties_table SET def_val='0' WHERE property='persist.vendor.radio.poweron_opt';
++
++-- Fail the build if the setting is gone, for example after a firmware update.
++CREATE TEMP TABLE check_changed(changed INTEGER CHECK (changed = 1));
++INSERT INTO check_changed SELECT changes();
 diff --git a/ramboost/init.mona.ramboost.rc b/ramboost/init.mona.ramboost.rc
 new file mode 100644
 index 0000000..e6c5c16
