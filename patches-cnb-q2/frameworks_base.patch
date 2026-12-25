@@ -245,3 +245,84 @@ index 9ee27f5c2c29..9c4180080e6e 100644
                          if (mAllowGesture) {
                              if (mBackAnimation == null) {
                                  pilferPointers(ev.getDisplayId());
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index bde77f6b7dc1..8a9c33ab03ed 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -219,6 +219,7 @@ import android.telecom.TelecomManager;
+ import android.text.TextUtils;
+ import android.tracing.changelogging.TrackedField;
+ import android.tracing.changelogging.TrackedType;
++import android.util.ArraySet;
+ import android.util.Log;
+ import android.util.MathUtils;
+ import android.util.MutableBoolean;
+@@ -443,6 +444,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     private static final String TORCH_STRENGTH_SETTING = "flashlight_brightness";
+     private static final String ACTION_TORCH_OFF =
+             "com.android.server.policy.PhoneWindowManager.ACTION_TORCH_OFF";
++    /** The torch never stays on for longer than this, whatever turned it on. */
++    private static final long TORCH_MAX_ON_MS = 10 * 60 * 1000;
+ 
+     /**
+      * Keyguard stuff
+@@ -886,6 +889,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     private boolean mTorchEnabled;
+     private int mTorchTimeout;
+     private PendingIntent mTorchOffPendingIntent;
++    // Cameras whose torch is on. Only used on mHandler.
++    private final ArraySet<String> mTorchOnCameraIds = new ArraySet<>();
++    private final AlarmManager.OnAlarmListener mTorchMaxOnListener = this::turnOffAllTorches;
+ 
+     private boolean mLongSwipeDown;
+     private CameraAvailbilityListener mCameraAvailabilityListener;
+@@ -8138,6 +8144,33 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         }
+     }
+ 
++    /**
++     * Starts the time limit when a torch comes on, and stops it when all are off. Changing the
++     * brightness does not start it again.
++     */
++    private void updateTorchMaxOn(String cameraId, boolean enabled) {
++        if (enabled) {
++            if (mTorchOnCameraIds.add(cameraId) && mTorchOnCameraIds.size() == 1) {
++                mAlarmManager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
++                        SystemClock.elapsedRealtime() + TORCH_MAX_ON_MS, "TorchMaxOn",
++                        mHandler::post, mTorchMaxOnListener);
++            }
++        } else if (mTorchOnCameraIds.remove(cameraId) && mTorchOnCameraIds.isEmpty()) {
++            mAlarmManager.cancel(mTorchMaxOnListener);
++        }
++    }
++
++    private void turnOffAllTorches() {
++        for (String cameraId : new ArraySet<>(mTorchOnCameraIds)) {
++            Slog.i(TAG, "Turning off the torch of camera " + cameraId + ", on for too long");
++            try {
++                mCameraManager.setTorchMode(cameraId, false);
++            } catch (CameraAccessException | IllegalArgumentException e) {
++                Slog.w(TAG, "Unable to turn off the torch of camera " + cameraId, e);
++            }
++        }
++    }
++
+     private void toggleTorch() {
+         cancelTorchOff();
+         final boolean origEnabled = mTorchEnabled;
+@@ -8217,6 +8250,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     private class TorchModeCallback extends CameraManager.TorchCallback {
+         @Override
+         public void onTorchModeChanged(String cameraId, boolean enabled) {
++            updateTorchMaxOn(cameraId, enabled);
+             if (!cameraId.equals(mRearFlashCameraId)) return;
+             mTorchEnabled = enabled;
+             if (!mTorchEnabled) {
+@@ -8226,6 +8260,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+ 
+         @Override
+         public void onTorchModeUnavailable(String cameraId) {
++            updateTorchMaxOn(cameraId, false);
+             if (!cameraId.equals(mRearFlashCameraId)) return;
+             mTorchEnabled = false;
+             cancelTorchOff();
