@@ -1,0 +1,17 @@
+diff --git a/framework/src/android/net/ConnectivityManager.java b/framework/src/android/net/ConnectivityManager.java
+index dae2ab555d..f41b4b63ea 100644
+--- a/framework/src/android/net/ConnectivityManager.java
++++ b/framework/src/android/net/ConnectivityManager.java
+@@ -5531,6 +5531,12 @@ public class ConnectivityManager {
+         // Callback is reusable immediately. http://b/20701525, http://b/35921499.
+         synchronized (sCallbacks) {
+             if (networkCallback.networkRequest == null) {
++                // Qualcomm's stock CneApp keeps a request that was refused, which happens when it
++                // is not signed with the platform key, and crashes when it cancels it later.
++                if ("com.qualcomm.qti.cne".equals(mContext.getOpPackageName())) {
++                    Log.w(TAG, "Ignoring unregister of a NetworkCallback that was refused");
++                    return;
++                }
+                 throw new IllegalArgumentException("NetworkCallback was not registered");
+             }
+             if (networkCallback.networkRequest == ALREADY_UNREGISTERED) {
