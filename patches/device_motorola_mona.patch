@@ -24,10 +24,10 @@ index 0000000..6922678
 +    $(wildcard device/motorola/mona-stock/sepolicy/*)
 +endif
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 692a487..0077239 100644
+index 692a487..cef852b 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
-@@ -1,50 +1,140 @@
+@@ -1,50 +1,141 @@
  #
 -# Copyright (C) 2022 The LineageOS Project
 -#
@@ -91,11 +91,12 @@ index 692a487..0077239 100644
 +# The stock GKI Image is what ships. The kernel source only provides UAPI
 +# headers for the few modules that need them (boot control in recovery).
 +BOARD_BOOT_HEADER_VERSION := 4
++BOARD_INIT_BOOT_HEADER_VERSION := 4
 +BOARD_KERNEL_BASE := 0x00000000
 +BOARD_KERNEL_IMAGE_NAME := Image
 +BOARD_KERNEL_PAGESIZE := 4096
 +BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
-+BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
++BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
 +BOARD_RAMDISK_USE_LZ4 := true
 +BOARD_USES_GENERIC_KERNEL_IMAGE := true
 +TARGET_FORCE_PREBUILT_KERNEL := true
@@ -199,7 +200,7 @@ index 692a487..0077239 100644
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 diff --git a/README-evolution.md b/README-evolution.md
 new file mode 100644
-index 0000000..bfbf2ff
+index 0000000..5e2ea40
 --- /dev/null
 +++ b/README-evolution.md
 @@ -0,0 +1,160 @@
@@ -344,7 +345,7 @@ index 0000000..bfbf2ff
 +
 +## User builds and signing
 +
-+`lunch lineage_mona-cp2a-user` (or `lineage_mona_su-cp2a-user`) gives the build
++`lunch lineage_mona-cp4a-user` (or `lineage_mona_su-cp4a-user`) gives the build
 +for daily use: ADB is off until it is turned on in Developer options, and then
 +asks to authorise each computer.
 +
@@ -383,10 +384,10 @@ index 0000000..c145c0e
 +}
 diff --git a/debug/debug.mk b/debug/debug.mk
 new file mode 100644
-index 0000000..01cc5f0
+index 0000000..23239ba
 --- /dev/null
 +++ b/debug/debug.mk
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,25 @@
 +#
 +# SPDX-FileCopyrightText: The LineageOS Project
 +# SPDX-License-Identifier: Apache-2.0
@@ -399,6 +400,15 @@ index 0000000..01cc5f0
 +# ADB on by default, as root, without authorisation (see common.mk in
 +# vendor/lineage/config). Also applies to recovery.
 +WITH_ADB_INSECURE := true
++
++# Bigger log buffers, and everything also kept in /data/misc/logd across restarts
++# (up to 512 MB). Read it with: adb shell logpersist.cat
++PRODUCT_PRODUCT_PROPERTIES += \
++    persist.logd.logpersistd=logcatd \
++    persist.logd.logpersistd.buffer=all \
++    persist.logd.logpersistd.rotate_kbytes=2048 \
++    persist.logd.logpersistd.size=256 \
++    persist.logd.size=16M
 +
 +# Early USB ADB, and boot logs kept in /metadata/mona-bootlog
 +PRODUCT_PACKAGES += \
@@ -506,10 +516,10 @@ index 0000000..187d2b9
 +fsync "$CUR"/*.txt* 2>/dev/null
 +exit 0
 diff --git a/device.mk b/device.mk
-index 928f035..a327633 100644
+index 928f035..088ed4e 100644
 --- a/device.mk
 +++ b/device.mk
-@@ -1,91 +1,112 @@
+@@ -1,91 +1,116 @@
  #
 -# Copyright (C) 2022 The LineageOS Project
 -#
@@ -554,18 +564,18 @@ index 928f035..a327633 100644
 +
 +# Project quotas and casefolding for emulated storage
 +$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
- 
--BOARD_SHIPPING_API_LEVEL := 31
--PRODUCT_SHIPPING_API_LEVEL := 34
++
 +# Generic ramdisk (init_boot)
 +$(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
  
--# Inherit from motorola sm6475-common
--$(call inherit-product, device/motorola/sm6475-common/common.mk)
+-BOARD_SHIPPING_API_LEVEL := 31
+-PRODUCT_SHIPPING_API_LEVEL := 34
 +# Virtual A/B
 +PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
 +$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
-+
+ 
+-# Inherit from motorola sm6475-common
+-$(call inherit-product, device/motorola/sm6475-common/common.mk)
 +AB_OTA_POSTINSTALL_CONFIG += \
 +    RUN_POSTINSTALL_system=true \
 +    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
@@ -630,23 +640,22 @@ index 928f035..a327633 100644
 +    qti_telephony_hidl_wrapper.xml \
 +    qti-telephony-utils \
 +    qti_telephony_utils.xml
-+
+ 
+-# PowerShare
 +# Init
 +PRODUCT_COPY_FILES += \
 +    $(LOCAL_PATH)/init/stage1/init.mona.stage1.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.mona.stage1.rc
 +
 +# Kernel
 +PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
- 
--# PowerShare
++
 +# MotoActions (chop for flashlight and other Motorola gestures)
++PRODUCT_PACKAGES += \
++    MotoActions
++
++# Overlays
  PRODUCT_PACKAGES += \
 -    vendor.lineage.powershare-service.default
-+    MotoActions
- 
--$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/power_supply/wireless/device/tx_mode)
-+# Overlays
-+PRODUCT_PACKAGES += \
 +    FrameworksResMona \
 +    SettingsResMona \
 +    SystemUIResMona \
@@ -656,6 +665,11 @@ index 928f035..a327633 100644
 +# Partitions
 +PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
 +PRODUCT_USE_DYNAMIC_PARTITIONS := true
+ 
+-$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/power_supply/wireless/device/tx_mode)
++# RAM Boost (Settings > System)
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/ramboost/init.mona.ramboost.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.mona.ramboost.rc
  
 -# Properties
 +# Recovery
@@ -791,10 +805,10 @@ index 0000000..466274d
 +}
 diff --git a/flash/flash-rom.sh b/flash/flash-rom.sh
 new file mode 100755
-index 0000000..94881d4
+index 0000000..a503f4a
 --- /dev/null
 +++ b/flash/flash-rom.sh
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,35 @@
 +#!/bin/bash
 +# Flash the built ROM. Start with the phone in the bootloader (fastboot mode).
 +# Does not touch the bootloader, modem or modem calibration partitions.
@@ -805,9 +819,8 @@ index 0000000..94881d4
 +SUPER_PARTS=(system system_ext product vendor vendor_dlkm system_dlkm)
 +
 +for p in "${BOOT_PARTS[@]}" "${SUPER_PARTS[@]}"; do need_files "$OUT/$p.img"; done
-+# The built recovery lacks the vendor SELinux labels and did not start on
-+# 2026-12-23, so use the stock one. Its fastbootd installs the system images.
-+RECOVERY="$STOCK/recovery.img"
++# The ROM's own recovery. Its fastbootd installs the system images.
++RECOVERY="$OUT/recovery.img"
 +need_files "$RECOVERY"
 +check_phone
 +show_build "$OUT"
@@ -817,7 +830,7 @@ index 0000000..94881d4
 +for p in "${BOOT_PARTS[@]}"; do "$FASTBOOT" flash "$p" "$OUT/$p.img"; done
 +"$FASTBOOT" flash recovery "$RECOVERY"
 +
-+say "2/3 System images (the phone restarts into fastbootd, part of the stock recovery)"
++say "2/3 System images (the phone restarts into fastbootd, part of the recovery)"
 +"$FASTBOOT" reboot fastboot || true
 +wait_mode yes ||
 +    die "fastbootd did not start. Go back to the bootloader and run restore-stock.sh"
@@ -964,10 +977,10 @@ index 7ec839a..76ac97b 100644
 +    BuildFingerprint="motorola/mona_g/mona:16/W1VAS36.62-22-26-7-2-5/5019be-84075e:user/release-keys"
 diff --git a/product-stage1.prop b/product-stage1.prop
 new file mode 100644
-index 0000000..f5cb576
+index 0000000..63872d5
 --- /dev/null
 +++ b/product-stage1.prop
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,40 @@
 +# Audio
 +audio.deep_buffer.media=true
 +audio.sys.mute.latency.factor=2
@@ -1000,8 +1013,83 @@ index 0000000..f5cb576
 +# Google
 +ro.opa.device_model_id=motorola-mona
 +
++# Graphics
++# The stock vendor image turns this on, but from Android 17 QPR2 SurfaceFlinger
++# aborts when it is given a frame that is not finished, and the ROM never boots.
++# Product properties are loaded after the vendor's, so this one wins.
++debug.sf.latch_unsignaled=0
++
 +# Radio
 +ro.telephony.default_network=26,26
+diff --git a/ramboost/init.mona.ramboost.rc b/ramboost/init.mona.ramboost.rc
+new file mode 100644
+index 0000000..e6c5c16
+--- /dev/null
++++ b/ramboost/init.mona.ramboost.rc
+@@ -0,0 +1,63 @@
++#
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++
++# RAM Boost: compressed memory (zram) that can also move apps nobody has used for
++# a while to a file on the storage. Android's own memory daemon, mmd, does the
++# work; this file only selects the driver and passes on the size from Settings.
++#
++# persist.sys.ram_boost_gb  chosen in Settings: 0 (off), 2, 4, 8 or 16
++# sys.ram_boost_gb          what this boot uses
++
++# The stock vendor image unloads the standard zram driver and then loads
++# Motorola's own, moto_swap, which mmd cannot use. Put the standard one back right
++# after it is unloaded; moto_swap then stops at its first step because the name is
++# taken. Do not unload moto_swap instead: it leaves hooks in the kernel.
++#
++# This has to be early-init: the vendor's list of modules, with moto_swap far down,
++# is being loaded in the background from here on. init.rc imports the vendor's
++# files before this one is read, so this runs after the vendor's "modprobe -r".
++on early-init
++    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules zram
++
++# When this is off, the stock vendor script sets up 4 GB of zram as before. When it
++# is on, the same 4 GB is added to the size of the file, because pages that were
++# moved to the file still take up a place in zram.
++
++on zygote-start && property:persist.sys.ram_boost_gb=2
++    setprop mmd.zram.writeback.device_size 2147483648
++    setprop mmd.zram.size 6442450944
++    setprop sys.ram_boost_gb 2
++    trigger mona-ram-boost
++
++on zygote-start && property:persist.sys.ram_boost_gb=4
++    setprop mmd.zram.writeback.device_size 4294967296
++    setprop mmd.zram.size 8589934592
++    setprop sys.ram_boost_gb 4
++    trigger mona-ram-boost
++
++on zygote-start && property:persist.sys.ram_boost_gb=8
++    setprop mmd.zram.writeback.device_size 8589934592
++    setprop mmd.zram.size 12884901888
++    setprop sys.ram_boost_gb 8
++    trigger mona-ram-boost
++
++on zygote-start && property:persist.sys.ram_boost_gb=16
++    setprop mmd.zram.writeback.device_size 17179869184
++    setprop mmd.zram.size 21474836480
++    setprop sys.ram_boost_gb 16
++    trigger mona-ram-boost
++
++on mona-ram-boost
++    # Makes the stock vendor script leave zram to mmd
++    setprop ro.boot.using_zram_from_fstab true
++    # mmd makes the file smaller, or leaves it out, to keep this much space free
++    setprop mmd.zram.writeback.min_free_space_mib 5120
++    # Limits the wear of the storage: 1 GB a day
++    setprop mmd.zram.writeback.max_bytes_per_day 1073741824
++    # Pages are moved after one to four hours without use, sooner when memory is low
++    setprop mmd.zram.writeback.min_idle_seconds 3600
++    setprop mmd.zram.writeback.max_idle_seconds 14400
++    setprop mmd.zram.writeback.enabled true
++    setprop mmd.zram.enabled true
 diff --git a/recovery/init.recovery.qcom.rc b/recovery/init.recovery.qcom.rc
 new file mode 100644
 index 0000000..7cb5ea6
@@ -1259,10 +1347,10 @@ index 0000000..bb37886
 +</manifest>
 diff --git a/resource-overlay/stage1/Settings/res/values/config.xml b/resource-overlay/stage1/Settings/res/values/config.xml
 new file mode 100644
-index 0000000..17b787d
+index 0000000..c117f09
 --- /dev/null
 +++ b/resource-overlay/stage1/Settings/res/values/config.xml
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: The LineageOS Project
@@ -1273,6 +1361,8 @@ index 0000000..17b787d
 +    <string name="build_maintainer_summary" translatable="false">Rocket Dog</string>
 +    <!-- Opened by the Support button on the Model page. -->
 +    <string name="build_maintainer_donate_url" translatable="false">https://t.me/rocketdotdog</string>
++    <!-- Set up by ramboost/init.mona.ramboost.rc. -->
++    <bool name="config_ram_boost_supported">true</bool>
 +</resources>
 diff --git a/resource-overlay/stage1/SystemUI/Android.bp b/resource-overlay/stage1/SystemUI/Android.bp
 new file mode 100644
@@ -1308,10 +1398,10 @@ index 0000000..b059fb0
 +</manifest>
 diff --git a/resource-overlay/stage1/SystemUI/res/values/config.xml b/resource-overlay/stage1/SystemUI/res/values/config.xml
 new file mode 100644
-index 0000000..241a583
+index 0000000..8e6a2d5
 --- /dev/null
 +++ b/resource-overlay/stage1/SystemUI/res/values/config.xml
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,27 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: The LineageOS Project
@@ -1331,6 +1421,13 @@ index 0000000..241a583
 +    <!-- Size of a pixel in microns: 25400 / 448 dpi, as reported by the panel. Sizes the
 +         fingerprint icon. -->
 +    <item name="pixel_pitch" format="float" type="dimen">56.7</item>
++    <!-- Back gesture. Accept every swipe that starts in the area set by the user: the filter
++         that Google turns on remotely is made for Pixel screens and rejects some of them. Also
++         accept steeper, slower and shorter swipes than the defaults (1.0, 250, 16dp). -->
++    <bool name="config_useBackGestureML">false</bool>
++    <item name="config_backGestureVerticalTolerance" format="float" type="dimen">1.5</item>
++    <integer name="config_backGestureTimeout">400</integer>
++    <dimen name="navigation_edge_action_drag_threshold">12dp</dimen>
 +</resources>
 diff --git a/resource-overlay/stage1/Telephony/Android.bp b/resource-overlay/stage1/Telephony/Android.bp
 new file mode 100644

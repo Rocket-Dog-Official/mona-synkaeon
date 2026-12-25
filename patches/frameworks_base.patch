@@ -1,14 +1,21 @@
 diff --git a/packages/SystemUI/res/values/lineage_config.xml b/packages/SystemUI/res/values/lineage_config.xml
-index 6a9c6760e7b7..2b2c1850a224 100644
+index 6a9c6760e7b7..d6122eaea6e4 100644
 --- a/packages/SystemUI/res/values/lineage_config.xml
 +++ b/packages/SystemUI/res/values/lineage_config.xml
-@@ -60,6 +60,10 @@
+@@ -60,6 +60,17 @@
      <!-- Whether to enable MediaTek-specific optical dimming for UDFPS -->
      <bool name="config_udfpsMtkGhbmDimming">false</bool>
  
 +    <!-- Whether the display panel must be told, through Motorola's display panel HAL, to light the
 +         optical UDFPS sensor area while a finger is on it. -->
 +    <bool name="config_udfpsMotoLocalHbm">false</bool>
++
++    <!-- How much further a swipe may go up or down than sideways and still count as a back
++         gesture. 1.0 is a 45 degree limit; larger values accept steeper swipes. -->
++    <item name="config_backGestureVerticalTolerance" format="float" type="dimen">1.0</item>
++
++    <!-- How long, in milliseconds, a finger may rest on the edge before the swipe must start. -->
++    <integer name="config_backGestureTimeout">250</integer>
 +
      <!-- Name of the UDFPS HBM DimLayer for the HWComposer -->
      <string name="config_udfpsHbmDimLayer" translatable="false">OnScreenFingerprintDimLayer</string>
@@ -107,7 +114,7 @@ index 000000000000..d204aa10a166
 +    }
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
-index 670a8e6389af..ac10c347c29e 100644
+index 9de0189f7a65..ab344da663c7 100644
 --- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
 +++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
 @@ -17,7 +17,10 @@
@@ -119,9 +126,9 @@ index 670a8e6389af..ac10c347c29e 100644
  import android.os.RemoteException
 +import android.os.SystemClock
  import android.os.Trace
+ import com.android.systemui.auth.biometrics.fingerprint.udfps.UdfpsDisplayModeProvider
  import com.android.systemui.util.concurrency.Execution
- 
-@@ -38,6 +41,10 @@ constructor(
+@@ -39,6 +42,10 @@ constructor(
      // The request is reset to null after it's processed.
      private var currentRequest: Request? = null
  
@@ -132,7 +139,7 @@ index 670a8e6389af..ac10c347c29e 100644
      override fun enable(onEnabled: Runnable?) {
          execution.isMainThread()
          logger.v(TAG, "enable")
-@@ -66,10 +73,43 @@ constructor(
+@@ -67,10 +74,43 @@ constructor(
              logger.e(TAG, "enable", e)
          }
  
@@ -177,7 +184,7 @@ index 670a8e6389af..ac10c347c29e 100644
      override fun disable(onDisabled: Runnable?) {
          execution.isMainThread()
          logger.v(TAG, "disable")
-@@ -82,6 +122,8 @@ constructor(
+@@ -83,6 +123,8 @@ constructor(
  
          Trace.beginSection("UdfpsDisplayMode.disable")
  
@@ -186,3 +193,68 @@ index 670a8e6389af..ac10c347c29e 100644
          try {
              // Allow DisplayManager to unset the UDFPS refresh rate.
              authController.udfpsRefreshRateCallback!!.onRequestDisabled(request.displayId)
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
+index 9ee27f5c2c29..9c4180080e6e 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
+@@ -142,8 +142,6 @@ import javax.inject.Provider;
+ public class EdgeBackGestureHandler implements TunerService.Tunable {
+ 
+     private static final String TAG = "EdgeBackGestureHandler";
+-    private static final int MAX_LONG_PRESS_TIMEOUT = SystemProperties.getInt(
+-            "gestures.back_timeout", 250);
+ 
+     private static final String KEY_EDGE_LONG_SWIPE_ACTION =
+             "lineagesystem:" + LineageSettings.System.KEY_EDGE_LONG_SWIPE_ACTION;
+@@ -274,6 +272,8 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
+     private float mNonLinearFactor;
+     // Duration after which we consider the event as longpress.
+     private final int mLongPressTimeout;
++    // How much further a swipe may go up or down than sideways and still count as a back gesture.
++    private final float mVerticalTolerance;
+     private int mStartingQuickstepRotation = -1;
+     // We temporarily disable back gesture when user is quickswitching
+     // between apps of different orientations
+@@ -582,7 +582,10 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
+                         new TaskMatcher.TopActivityComponent(component),
+                         GestureInteractor.Scope.Local));
+ 
+-        mLongPressTimeout = Math.min(MAX_LONG_PRESS_TIMEOUT,
++        mVerticalTolerance = context.getResources().getFloat(
++                R.dimen.config_backGestureVerticalTolerance);
++        mLongPressTimeout = Math.min(SystemProperties.getInt("gestures.back_timeout",
++                        context.getResources().getInteger(R.integer.config_backGestureTimeout)),
+                 Flags.viewconfigurationApis()
+                         ? ViewConfiguration.get(context).getLongPressTimeoutMillis()
+                         : ViewConfiguration.getLongPressTimeout());
+@@ -1337,7 +1340,7 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
+                     }
+                     float dx = Math.abs(ev.getX() - mDownPoint.x);
+                     float dy = Math.abs(ev.getY() - mDownPoint.y);
+-                    if (dy > dx && dy > mTouchSlop) {
++                    if (dy > dx * mVerticalTolerance && dy > mTouchSlop) {
+                         if (mAllowGesture) {
+                             logGesture(SysUiStatsLog.BACK_GESTURE__TYPE__INCOMPLETE_VERTICAL_MOVE);
+                             cancelGesture(ev);
+@@ -1348,7 +1351,7 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
+                         }
+                         mLogGesture = false;
+                         return;
+-                    } else if (dx > dy && dx > mTouchSlop) {
++                    } else if (dx * mVerticalTolerance > dy && dx > mTouchSlop) {
+                         if (mAllowGesture) {
+                             if (mBackAnimation == null) {
+                                 pilferPointers(ev.getDisplayId());
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/ThemedStatusIcon.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/ThemedStatusIcon.kt
+index 924829fbc1fc..bcc043b43d45 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/ThemedStatusIcon.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/shared/ui/composable/ThemedStatusIcon.kt
+@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.ImageBitmap
+ import androidx.compose.ui.graphics.asImageBitmap
+ import androidx.compose.ui.platform.LocalConfiguration
+ import androidx.compose.ui.platform.LocalContext
+-import com.android.systemui.res.R
++import com.android.settingslib.R
+ import org.json.JSONObject
+ 
+ private const val TAG = "ThemedStatusIcon"

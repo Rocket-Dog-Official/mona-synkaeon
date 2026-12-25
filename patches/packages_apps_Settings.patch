@@ -1,5 +1,42 @@
+diff --git a/res/values/evolution_arrays.xml b/res/values/evolution_arrays.xml
+index b92f83d4e3d..598befc9ea4 100644
+--- a/res/values/evolution_arrays.xml
++++ b/res/values/evolution_arrays.xml
+@@ -161,4 +161,20 @@
+         <item>172800000</item>
+         <item>259200000</item>
+     </string-array>
++
++    <!-- RAM Boost, sizes in GB -->
++    <string-array name="ram_boost_entries">
++        <item>@string/ram_boost_off</item>
++        <item>2 GB</item>
++        <item>4 GB</item>
++        <item>8 GB</item>
++        <item>16 GB</item>
++    </string-array>
++    <string-array name="ram_boost_values" translatable="false">
++        <item>0</item>
++        <item>2</item>
++        <item>4</item>
++        <item>8</item>
++        <item>16</item>
++    </string-array>
+ </resources>
+diff --git a/res/values/evolution_config.xml b/res/values/evolution_config.xml
+index 98f28f4c016..01b9664ea03 100644
+--- a/res/values/evolution_config.xml
++++ b/res/values/evolution_config.xml
+@@ -35,4 +35,7 @@
+ 
+     <!-- Device image for HW info -->
+     <string name="config_deviceImageDrawable" translatable="false"></string>
++
++    <!-- Whether the device's init scripts support RAM Boost (persist.sys.ram_boost_gb) -->
++    <bool name="config_ram_boost_supported" translatable="false">false</bool>
+ </resources>
 diff --git a/res/values/evolution_strings.xml b/res/values/evolution_strings.xml
-index 2fb7ad0c650..5a821754db7 100644
+index 57909097342..08caaebb905 100644
 --- a/res/values/evolution_strings.xml
 +++ b/res/values/evolution_strings.xml
 @@ -9,7 +9,8 @@
@@ -12,6 +49,41 @@ index 2fb7ad0c650..5a821754db7 100644
      <string name="build_maintainer_summary" translatable="false">Unknown</string>
      <string name="build_maintainer_donate_url" translatable="false">https://linktr.ee/joeyhuab</string>
      <string name="maintainer_link_github">GitHub profile</string>
+@@ -451,4 +452,13 @@
+     <string name="battery_saver_dark_theme_summary">Dark theme turns on and stays on while Battery Saver is on. Saves the most battery on OLED screens.</string>
+     <!-- Not shown in the UI; describes the preference for the settings API -->
+     <string name="battery_saver_dark_theme_purpose">Controls whether Battery Saver turns on dark theme and prevents changing it until Battery Saver turns off.</string>
++
++    <!-- RAM Boost -->
++    <string name="ram_boost_title">RAM Boost</string>
++    <string name="ram_boost_dialog_title">Storage used as extra memory</string>
++    <string name="ram_boost_off">Off</string>
++    <string name="ram_boost_size"><xliff:g id="size" example="4">%1$d</xliff:g> GB</string>
++    <string name="ram_boost_restart_summary"><xliff:g id="size" example="4 GB">%1$s</xliff:g> (restart to apply)</string>
++    <string name="ram_boost_restart">Restart your phone to apply this change</string>
++    <string name="ram_boost_no_space">Not enough free storage for this size</string>
+ </resources>
+diff --git a/res/xml/system_dashboard_fragment.xml b/res/xml/system_dashboard_fragment.xml
+index 8bae96dec65..7ccc47dca21 100644
+--- a/res/xml/system_dashboard_fragment.xml
++++ b/res/xml/system_dashboard_fragment.xml
+@@ -141,6 +141,16 @@
+         android:title="@string/system_management_category_title"
+         android:order="-360">
+ 
++        <ListPreference
++            android:key="ram_boost"
++            android:title="@string/ram_boost_title"
++            android:icon="@drawable/ic_settings_memory"
++            android:dialogTitle="@string/ram_boost_dialog_title"
++            android:entries="@array/ram_boost_entries"
++            android:entryValues="@array/ram_boost_values"
++            android:persistent="false"
++            settings:controller="com.android.settings.system.RamBoostPreferenceController"/>
++
+         <Preference
+             android:key="date_time_settings"
+             android:title="@string/date_and_time"
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt
 new file mode 100644
 index 00000000000..5537db7669a
@@ -69,3 +141,98 @@ index f146bdf43a0..3e64f28d505 100644
              +FirmwareVersionDetailPreference()
              +LineageVersionDetailPreference()
              +SecurityPatchLevelPreference()
+diff --git a/src/com/android/settings/system/RamBoostPreferenceController.java b/src/com/android/settings/system/RamBoostPreferenceController.java
+new file mode 100644
+index 00000000000..1bb6033df27
+--- /dev/null
++++ b/src/com/android/settings/system/RamBoostPreferenceController.java
+@@ -0,0 +1,89 @@
++/*
++ * SPDX-FileCopyrightText: Evolution X
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.settings.system;
++
++import android.content.Context;
++import android.os.Environment;
++import android.os.SystemProperties;
++import android.os.UserManager;
++import android.widget.Toast;
++
++import androidx.preference.ListPreference;
++import androidx.preference.Preference;
++
++import com.android.settings.R;
++import com.android.settings.core.BasePreferenceController;
++
++/**
++ * Size of the storage file that is used as extra memory. The device's init scripts read the
++ * property at startup, so a change needs a restart.
++ */
++public class RamBoostPreferenceController extends BasePreferenceController
++        implements Preference.OnPreferenceChangeListener {
++
++    /** The user's choice in GB, or 0 for off. */
++    private static final String PROP_SELECTED = "persist.sys.ram_boost_gb";
++    /** What the current boot uses, set by init. */
++    private static final String PROP_ACTIVE = "sys.ram_boost_gb";
++
++    private static final long GB = 1L << 30;
++    /** Has to stay free next to the file. The init scripts use the same limit. */
++    private static final long MIN_FREE_BYTES = 5 * GB;
++
++    public RamBoostPreferenceController(Context context, String key) {
++        super(context, key);
++    }
++
++    @Override
++    public int getAvailabilityStatus() {
++        if (!mContext.getResources().getBoolean(R.bool.config_ram_boost_supported)) {
++            return UNSUPPORTED_ON_DEVICE;
++        }
++        return mContext.getSystemService(UserManager.class).isAdminUser()
++                ? AVAILABLE : DISABLED_FOR_USER;
++    }
++
++    @Override
++    public CharSequence getSummary() {
++        final int selected = getSelected();
++        final String size = selected == 0
++                ? mContext.getString(R.string.ram_boost_off)
++                : mContext.getString(R.string.ram_boost_size, selected);
++        return selected == getActive()
++                ? size : mContext.getString(R.string.ram_boost_restart_summary, size);
++    }
++
++    @Override
++    public void updateState(Preference preference) {
++        super.updateState(preference);
++        ((ListPreference) preference).setValue(String.valueOf(getSelected()));
++    }
++
++    @Override
++    public boolean onPreferenceChange(Preference preference, Object newValue) {
++        final int size = Integer.parseInt((String) newValue);
++        // The file of the current boot is replaced at the next one, so its space counts as free.
++        final long free = Environment.getDataDirectory().getUsableSpace() + getActive() * GB;
++        if (size > 0 && free < size * GB + MIN_FREE_BYTES) {
++            Toast.makeText(mContext, R.string.ram_boost_no_space, Toast.LENGTH_LONG).show();
++            return false;
++        }
++        SystemProperties.set(PROP_SELECTED, String.valueOf(size));
++        if (size != getActive()) {
++            Toast.makeText(mContext, R.string.ram_boost_restart, Toast.LENGTH_LONG).show();
++        }
++        updateState(preference);
++        return true;
++    }
++
++    private static int getSelected() {
++        return SystemProperties.getInt(PROP_SELECTED, 0);
++    }
++
++    private static int getActive() {
++        return SystemProperties.getInt(PROP_ACTIVE, 0);
++    }
++}

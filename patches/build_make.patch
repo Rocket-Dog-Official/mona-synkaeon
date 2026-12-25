@@ -1,8 +1,8 @@
 diff --git a/core/Makefile b/core/Makefile
-index 2827850539..af10b80d4e 100644
+index 6ef9fe8d9f..8eb9355100 100644
 --- a/core/Makefile
 +++ b/core/Makefile
-@@ -7210,7 +7210,9 @@ endif
+@@ -7616,7 +7616,9 @@ endif
  ifdef BOARD_SYSTEM_DLKMIMAGE_EROFS_COMPRESS_HINTS
  	$(hide) cp $(BOARD_SYSTEM_DLKMIMAGE_EROFS_COMPRESS_HINTS) $(zip_root)/META/system_dlkm_erofs_compress_hints.txt
  endif
@@ -14,10 +14,10 @@ index 2827850539..af10b80d4e 100644
  endif
  ifneq ($(INSTALLED_RECOVERYIMAGE_TARGET),)
 diff --git a/envsetup.sh b/envsetup.sh
-index 4aa723e2e7..36c0925303 100644
+index 484fa6b315..c02c253831 100644
 --- a/envsetup.sh
 +++ b/envsetup.sh
-@@ -1341,7 +1341,7 @@ function setup_ccache() {
+@@ -1342,7 +1342,7 @@ function setup_ccache() {
              [ -z "${CCACHE_DIR}" ] && export CCACHE_DIR="$HOME/.ccache"
              echo "ccache directory found, CCACHE_DIR set to: $CCACHE_DIR" >&2
  

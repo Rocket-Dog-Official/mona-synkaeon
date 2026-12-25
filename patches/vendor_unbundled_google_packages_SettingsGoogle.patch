@@ -1,0 +1,21 @@
+diff --git a/overlay/no-rro/packages/apps/Settings/res/xml/system_dashboard_fragment.xml b/overlay/no-rro/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
+index 524c6b6..985489c 100644
+--- a/overlay/no-rro/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
++++ b/overlay/no-rro/packages/apps/Settings/res/xml/system_dashboard_fragment.xml
+@@ -158,6 +158,16 @@
+         android:title="@string/system_management_category_title"
+         android:order="-360">
+ 
++        <ListPreference
++            android:key="ram_boost"
++            android:title="@string/ram_boost_title"
++            android:icon="@drawable/ic_settings_memory"
++            android:dialogTitle="@string/ram_boost_dialog_title"
++            android:entries="@array/ram_boost_entries"
++            android:entryValues="@array/ram_boost_values"
++            android:persistent="false"
++            settings:controller="com.android.settings.system.RamBoostPreferenceController"/>
++
+         <Preference
+             android:key="date_time_settings"
+             android:title="@string/date_and_time"
