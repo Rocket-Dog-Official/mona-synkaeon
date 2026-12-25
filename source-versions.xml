@@ -202,7 +202,7 @@
   <project name="OTA" path="evolution/OTA" remote="evo" revision="9dde73644b9bd64e33c13c50d5a1dd804d1ef966" upstream="cnb" dest-branch="cnb"/>
   <project name="OTA" path="evolution/OTA-VANILLA" remote="evo" revision="72c970945d8eeae3491fa62d2d0ae7e1b95c8ae8" upstream="cnb-vanilla" dest-branch="cnb-vanilla"/>
   <project name="art" remote="evo" revision="99b6858ce3aae4d5868dd88fcc9a2060f8f44c40" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
-  <project name="bionic" remote="evo" revision="9b91ca948bc68a785c63623da28737956001fe22" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
+  <project name="bionic" remote="evo" revision="15993da7b646a33f3d498f1ebe3b446ca355b7b9" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="bootable_deprecated-ota" path="bootable/deprecated-ota" remote="evo" revision="f5575e2bc04616a9496bb90b384e9c38831bd044" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-arsp-ag-sot,pdk-arsp-common,pdk-cw"/>
   <project name="bootable_recovery" path="bootable/recovery" remote="evo" revision="ac82a3642e4521181b12612ea2621788ec727755" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="build" path="build/make" remote="evo" revision="e6a481e7eeff82be95acf672d6760725321c7c9c" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk,sysui-studio">
@@ -253,7 +253,7 @@
   <project name="external_wpa_supplicant_8" path="external/wpa_supplicant_8" remote="evo" revision="d8b2a6cf50b782b96470543ef2adbdfe4955bea6" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="external_zstd" path="external/zstd" remote="evo" revision="1c4545a20aa2fc85d95093497cd6f5bb67401984" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="frameworks_av" path="frameworks/av" remote="evo" revision="7a0cd72b02ad7a40a2c51966c8a5e154b4a1b5c7" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk,sysui-studio"/>
-  <project name="frameworks_base" path="frameworks/base" remote="evo" revision="af9fb0e0f35961db09f05cb57569e67e09b20fa6" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
+  <project name="frameworks_base" path="frameworks/base" remote="evo" revision="10d8612cd9943c970e72d9ddb104d6dda0e247dd" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
   <project name="frameworks_libs_systemui" path="frameworks/libs/systemui" remote="evo" revision="4b02706faebe61115fc84628f8d4a2f7975a95f2" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
   <project name="frameworks_native" path="frameworks/native" remote="evo" revision="bb9c3a18001e6c6d314331737c9f96eaf80d3017" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="frameworks_opt_car_services" path="frameworks/opt/car/services" remote="evo" revision="bc2c06c43bd2301cd6382d2881967df8015843c5" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-fs,pdk-fs"/>
@@ -298,7 +298,7 @@
   <project name="kernel/prebuilts/mainline/x86-64" path="kernel/prebuilts/mainline/x86_64" remote="aosp" revision="51a4241eb8c63ce034bfcd798d8dff8eaa8325d0" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk" clone-depth="1"/>
   <project name="kernel/tests" remote="aosp" revision="8fb854c2091615b7c164c52465e47f1c5a260fd6" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,vts"/>
   <project name="kernel_configs" path="kernel/configs" remote="evo" revision="10c6e02d4de0058e2c7e9f849241de16aeb9b8f3" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk,vts"/>
-  <project name="lineage-sdk" remote="evo" revision="9905f388e27677d14576f9af662e88809e72712f" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
+  <project name="lineage-sdk" remote="evo" revision="5a15961360222896ca0e822870925f56b4937a75" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="manifest" path="evolution/manifest" remote="evo" revision="196dcc31c83f8d9e3cb4aa937efb2a5de03702f7" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="packages_apps_BtHelper" path="packages/apps/BtHelper" remote="evo" revision="9acb894280868113a068b02036172aeb6b6c5e1c" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="packages_apps_Car_Settings" path="packages/apps/Car/Settings" remote="evo" revision="8460f8cdf7ef34c0f281724e268f7fa0a19aa0a7" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-tvc,pdk-fs"/>
@@ -309,12 +309,12 @@
   <project name="packages_apps_DocumentsUI" path="packages/apps/DocumentsUI" remote="evo" revision="ffac1576a553b18809437fbbb8f9cf98cb4de962" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_apps_EmergencyInfo" path="packages/apps/EmergencyInfo" remote="evo" revision="aaa7e65fa5d9a7937f734e0c50757fddda63a059" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-fs"/>
   <project name="packages_apps_EvoEgg" path="packages/apps/EvoEgg" remote="evo" revision="8a36dc721f67f05e2054fd89965d221eb17e4fae" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
-  <project name="packages_apps_Evolver" path="packages/apps/Evolver" remote="evo" revision="6057c551e519f1e75928eda15d9191a3d49c0aff" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
+  <project name="packages_apps_Evolver" path="packages/apps/Evolver" remote="evo" revision="428e4b59d2b1ef8646bc9dec503926bce6efc4ed" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="packages_apps_FaceUnlock" path="packages/apps/FaceUnlock" remote="evo" revision="1bc2305a48cf7106e9458fe2e977043f490b1d5c" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
-  <project name="packages_apps_GameSpace" path="packages/apps/GameSpace" remote="evo" revision="5b824d39057bb36f53b93851a2406f7c673d060c" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
+  <project name="packages_apps_GameSpace" path="packages/apps/GameSpace" remote="evo" revision="ebed4141cb553b5182cf48a0b2cb02971a09cafb" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="packages_apps_LMOFreeform" path="packages/apps/LMOFreeform" remote="evo" revision="06995ba08ea442adc180a8147021678fe6054716" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
-  <project name="packages_apps_Launcher3" path="packages/apps/Launcher3" remote="evo" revision="032031fd93bd9987b13794d1b4a2ab1c83df76a5" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-tvc,pdk-fs,sysui-studio"/>
-  <project name="packages_apps_LineageParts" path="packages/apps/LineageParts" remote="evo" revision="1ce4e1977e7ae33fcb354ceb3d0b2507b3b20ce9" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
+  <project name="packages_apps_Launcher3" path="packages/apps/Launcher3" remote="evo" revision="132fee8c6e05afa80c26e44accd077ccb009995e" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-tvc,pdk-fs,sysui-studio"/>
+  <project name="packages_apps_LineageParts" path="packages/apps/LineageParts" remote="evo" revision="edf50104038fff37a4a7ca93409dc76604c04cf9" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="packages_apps_Messaging" path="packages/apps/Messaging" remote="evo" revision="9f8b24dfa260019f7041bb3545b01e8240d58173" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-fs"/>
   <project name="packages_apps_OmniStyle" path="packages/apps/OmniStyle" remote="evo" revision="dc16dccebbde6f2d1c936b0b44923e5e859d0222" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="packages_apps_Sandbox" path="packages/apps/Sandbox" remote="evo" revision="7b30f1ad88902dfdb408d183554ba6e001fabe88" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
@@ -331,7 +331,7 @@
   <project name="packages_apps_Updater" path="packages/apps/Updater" remote="evo" revision="95f2cb377701298338c89119dab2a83b9c648ef2" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="packages_apps_WallpaperPicker2" path="packages/apps/WallpaperPicker2" remote="evo" revision="1c2627df87d71c0381eaa3f794c24b521f47d61c" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-fs,sysui-studio"/>
   <project name="packages_inputmethods_LatinIME" path="packages/inputmethods/LatinIME" remote="evo" revision="0633fecd153aefe40764c1331e1c7622cab87f90" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-fs"/>
-  <project name="packages_modules_Bluetooth" path="packages/modules/Bluetooth" remote="evo" revision="43d4def2a6384879128425b5f69a852bc02f393b" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
+  <project name="packages_modules_Bluetooth" path="packages/modules/Bluetooth" remote="evo" revision="6f025374db7559dfeac9126f015120b7290cb298" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="packages_modules_Connectivity" path="packages/modules/Connectivity" remote="evo" revision="6df66a1ae13651412a49704559203d5795f8ff78" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_modules_ImsMedia" path="packages/modules/ImsMedia" remote="evo" revision="03084ab4bab3276a3e416b53a210216b230157d6" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="packages_modules_ImsStack" path="packages/modules/ImsStack" remote="evo" revision="6e4f6f446905e9743841277a1676b36a146ad7f5" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
@@ -1243,7 +1243,7 @@
   <project name="system_bpf" path="system/bpf" remote="evo" revision="af4b4189273e910f05bea4dd7b3d61bd4b8d6ba1" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_ca-certificates" path="system/ca-certificates" remote="evo" revision="72edd2754037b1be8c9b736d251df2b6c4339dee" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_chre" path="system/chre" remote="evo" revision="2a78b9d90ab88ea487d8a1148748bf11fc49060a" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
-  <project name="system_core" path="system/core" remote="evo" revision="7153fb76cf5bb44ec7eada19d9e7fd020bd847b7" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
+  <project name="system_core" path="system/core" remote="evo" revision="c336352423fe7c437e22e4e9d43703a0a20440a8" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_extras" path="system/extras" remote="evo" revision="3fe2e2e695aea06f3db1f1e9a1aaef5d724b3acd" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_fs_fs_mgr" path="system/fs/fs_mgr" remote="evo" revision="5ee3eaade27d89ab8a8433241923cf5168533af4" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_libhwbinder" path="system/libhwbinder" remote="evo" revision="b5b41247d228e84208f518ebec6bdcd38954923e" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
@@ -1254,7 +1254,7 @@
   <project name="system_memory_libmeminfo" path="system/memory/libmeminfo" remote="evo" revision="fa7d5dd87102bfd08016655146dbaf5ef58d860e" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_netd" path="system/netd" remote="evo" revision="40ea7f6575a960b8fba38a8e51640b0739186432" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_security" path="system/security" remote="evo" revision="1b97a7485653e2552805d0285c25281b98d79a8a" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
-  <project name="system_sepolicy" path="system/sepolicy" remote="evo" revision="d0a9f19f299dfb24c4d2c28119e5bdfa366c78ae" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
+  <project name="system_sepolicy" path="system/sepolicy" remote="evo" revision="46f93ed41c9f9971127395f5065e2c78a629badf" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_update_engine" path="system/update_engine" remote="evo" revision="e2bda3c7974732fac8d4dd37610eef6b61e8194f" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_vold" path="system/vold" remote="evo" revision="34a05e6c421ca2de80feab1c6965c00a7d616687" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
   <project name="system_zygote" path="system/zygote" remote="evo" revision="bd5994fa1a7780687e069e7d431a70a37898205c" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" groups="pdk"/>
@@ -1292,7 +1292,7 @@
   <project name="trusty/vendor/google/aosp" remote="aosp" revision="9c665900ef073ff232ad891bd440fa8f129018fe" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,trusty">
     <copyfile src="lk_inc.mk" dest="lk_inc.mk"/>
   </project>
-  <project name="vendor_evolution" path="vendor/lineage" remote="evo" revision="6bbad9f945af51c96aa9c0920c0c36797d9ec770" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
+  <project name="vendor_evolution" path="vendor/lineage" remote="evo" revision="89db4e548b1bd69eb294d3741ef79ef04173c93d" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="vendor_extras" path="vendor/extras" remote="evo" revision="cfaeaf6aff9b9e56665db3d1a4d1cbb709259578" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
   <project name="vendor_gms" path="vendor/gms" remote="evo" revision="1331e7a1edf902733f083f42a001b61ee2aea960" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2" clone-depth="1"/>
   <project name="vendor_gms-mosey" path="vendor/gms-mosey" remote="evo" revision="4c5de652b7084d27ea640943bcf4227db7ed2ee2" upstream="refs/heads/cnb-q2" dest-branch="refs/heads/cnb-q2"/>
