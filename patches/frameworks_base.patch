@@ -1,3 +1,84 @@
+diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfigTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfigTest.kt
+index 86cf858b1d9c..c594c0d019cf 100644
+--- a/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfigTest.kt
++++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfigTest.kt
+@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
+ import androidx.test.filters.SmallTest
+ import com.android.systemui.common.shared.model.Icon
+ import com.android.systemui.keyguard.shared.quickaffordance.ActivationState
++import com.android.systemui.plugins.FalsingManager
+ import com.android.systemui.res.R
+ import com.android.systemui.statusbar.policy.FlashlightController
+ import com.android.systemui.utils.leaks.FakeFlashlightController
+@@ -36,6 +37,7 @@ import org.junit.Before
+ import org.junit.Test
+ import org.junit.runner.RunWith
+ import org.mockito.Mock
++import org.mockito.Mockito.`when`
+ import org.mockito.MockitoAnnotations
+ 
+ @SmallTest
+@@ -43,6 +45,7 @@ import org.mockito.MockitoAnnotations
+ class FlashlightQuickAffordanceConfigTest : LeakCheckedTest() {
+ 
+     @Mock private lateinit var context: Context
++    @Mock private lateinit var falsingManager: FalsingManager
+     private lateinit var flashlightController: FakeFlashlightController
+     private lateinit var underTest: FlashlightQuickAffordanceConfig
+ 
+@@ -54,7 +57,7 @@ class FlashlightQuickAffordanceConfigTest : LeakCheckedTest() {
+         flashlightController =
+             SysuiLeakCheck().getLeakChecker(FlashlightController::class.java)
+                 as FakeFlashlightController
+-        underTest = FlashlightQuickAffordanceConfig(context, flashlightController)
++        underTest = FlashlightQuickAffordanceConfig(context, flashlightController) { falsingManager }
+     }
+ 
+     @Test
+@@ -80,6 +83,43 @@ class FlashlightQuickAffordanceConfigTest : LeakCheckedTest() {
+         job.cancel()
+     }
+ 
++    @Test
++    fun flashlightIsOff_sensorCovered_staysOff() {
++        assertEquals(emptyList<Boolean>(), triggerWithSensorCovered(enabled = false))
++    }
++
++    @Test
++    fun flashlightIsOn_sensorCovered_turnsOff() {
++        assertEquals(listOf(false), triggerWithSensorCovered(enabled = true))
++    }
++
++    /** Returns the states that the flashlight was set to. */
++    private fun triggerWithSensorCovered(enabled: Boolean): List<Boolean> {
++        flashlightController.isEnabled = enabled
++        flashlightController.isAvailable = true
++        `when`(falsingManager.isProximityNear).thenReturn(true)
++        val states = mutableListOf<Boolean>()
++        flashlightController.addCallback(
++            object : FlashlightController.FlashlightListener {
++                override fun onFlashlightChanged(enabled: Boolean) {
++                    states.add(enabled)
++                }
++
++                override fun onFlashlightError() {}
++
++                override fun onFlashlightAvailabilityChanged(available: Boolean) {}
++
++                override fun onFlashlightStrengthChanged(level: Int) {}
++            }
++        )
++        // The current state is reported as soon as the callback is added.
++        states.clear()
++
++        underTest.onTriggered(null)
++
++        return states
++    }
++
+     @Test
+     fun flashlightIsOn_triggered_iconIsOffAndInactive() = runTest {
+         // given
 diff --git a/packages/SystemUI/res/values/lineage_config.xml b/packages/SystemUI/res/values/lineage_config.xml
 index 6a9c6760e7b7..d6122eaea6e4 100644
 --- a/packages/SystemUI/res/values/lineage_config.xml
@@ -193,6 +274,50 @@ index 9de0189f7a65..ab344da663c7 100644
          try {
              // Allow DisplayManager to unset the UDFPS refresh rate.
              authController.udfpsRefreshRateCallback!!.onRequestDisabled(request.displayId)
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfig.kt b/packages/SystemUI/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfig.kt
+index bfcc47c1dbb6..5adba2da9097 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfig.kt
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfig.kt
+@@ -18,6 +18,7 @@
+ package com.android.systemui.keyguard.data.quickaffordance
+ 
+ import android.content.Context
++import android.util.Log
+ import com.android.systemui.animation.Expandable
+ import com.android.systemui.common.coroutine.ChannelExt.trySendWithFailureLogging
+ import com.android.systemui.utils.coroutines.flow.conflatedCallbackFlow
+@@ -25,9 +26,11 @@ import com.android.systemui.common.shared.model.ContentDescription
+ import com.android.systemui.common.shared.model.Icon
+ import com.android.systemui.dagger.SysUISingleton
+ import com.android.systemui.keyguard.shared.quickaffordance.ActivationState
++import com.android.systemui.plugins.FalsingManager
+ import com.android.systemui.res.R
+ import com.android.systemui.shade.ShadeDisplayAware
+ import com.android.systemui.statusbar.policy.FlashlightController
++import dagger.Lazy
+ import javax.inject.Inject
+ import kotlinx.coroutines.channels.awaitClose
+ import kotlinx.coroutines.flow.Flow
+@@ -38,6 +41,7 @@ class FlashlightQuickAffordanceConfig
+ constructor(
+     @ShadeDisplayAware private val context: Context,
+     private val flashlightController: FlashlightController,
++    private val falsingManager: Lazy<FalsingManager>,
+ ) : KeyguardQuickAffordanceConfig {
+ 
+     private sealed class FlashlightState {
+@@ -128,6 +132,11 @@ constructor(
+     override fun onTriggered(
+         expandable: Expandable?
+     ): KeyguardQuickAffordanceConfig.OnTriggeredResult {
++        // A covered sensor means a pocket, a bag or bedding. Turning it off always works.
++        if (!flashlightController.isEnabled && falsingManager.get().isProximityNear) {
++            Log.i(TAG, "Not turning on, the proximity sensor is covered")
++            return KeyguardQuickAffordanceConfig.OnTriggeredResult.Handled(false)
++        }
+         flashlightController.setFlashlight(
+             flashlightController.isAvailable && !flashlightController.isEnabled
+         )
 diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
 index 9ee27f5c2c29..9c4180080e6e 100644
 --- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
