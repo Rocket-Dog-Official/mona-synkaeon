@@ -1,0 +1,68 @@
+//
+// SPDX-FileCopyrightText: Evolution X
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Motorola's stylus apps, unmodified and with Motorola's signature. Fetch them
+// with extract.sh; see README.md.
+android_app_import {
+    name: "MotoStylus",
+    owner: "motorola",
+    apk: "prebuilt/MotoStylus.apk",
+    presigned: true,
+    preprocessed: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    privileged: true,
+    product_specific: true,
+    required: [
+        "mona-stylus-permissions.xml",
+        "mona-stylus-sysconfig.xml",
+        "moto-core_services",
+        "moto-settings",
+    ],
+}
+
+android_app_import {
+    name: "HandwritingCalculator",
+    owner: "motorola",
+    apk: "prebuilt/HandwritingCalculator.apk",
+    presigned: true,
+    preprocessed: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    product_specific: true,
+}
+
+// Our own versions of Motorola's libraries, with only what Moto Note calls.
+java_library {
+    name: "moto-core_services",
+    srcs: ["lib/core_services/**/*.java"],
+    installable: true,
+    product_specific: true,
+    sdk_version: "current",
+}
+
+java_library {
+    name: "moto-settings",
+    srcs: ["lib/settings/**/*.java"],
+    installable: true,
+    product_specific: true,
+    sdk_version: "current",
+}
+
+prebuilt_etc_xml {
+    name: "mona-stylus-permissions.xml",
+    src: "etc/mona-stylus-permissions.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+prebuilt_etc_xml {
+    name: "mona-stylus-sysconfig.xml",
+    src: "etc/mona-stylus-sysconfig.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}

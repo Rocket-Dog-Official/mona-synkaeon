@@ -200,10 +200,10 @@ index 692a487..cef852b 100644
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 diff --git a/README-evolution.md b/README-evolution.md
 new file mode 100644
-index 0000000..57f57f6
+index 0000000..a5d866e
 --- /dev/null
 +++ b/README-evolution.md
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,167 @@
 +# mona on Evolution X (Android 17): stage 1
 +
 +Goal of this stage: get Android 17 to boot. It builds system, system_ext,
@@ -273,6 +273,11 @@ index 0000000..57f57f6
 +changes. Settings > System > Gestures > Moto gestures. Local change:
 +`MotoActionsService.kt` keeps its settings listener referenced, otherwise the
 +switches stop working until a reboot.
++
++## Stylus
++
++Moto Note and its companions are in `../mona-stylus`; see the README there. The
++pen slot is read by `MotoStylusController` in `frameworks/base`.
 +
 +## Disabled vendor services
 +
@@ -524,10 +529,10 @@ index 0000000..187d2b9
 +fsync "$CUR"/*.txt* 2>/dev/null
 +exit 0
 diff --git a/device.mk b/device.mk
-index 928f035..ee479c3 100644
+index 928f035..bd2bfb4 100644
 --- a/device.mk
 +++ b/device.mk
-@@ -1,91 +1,123 @@
+@@ -1,91 +1,126 @@
  #
 -# Copyright (C) 2022 The LineageOS Project
 -#
@@ -616,8 +621,7 @@ index 928f035..ee479c3 100644
 +# start call audio. This service translates them; without it they are dropped.
 +PRODUCT_PACKAGES += \
 +    qtiaudiohalvendorextn
- 
--# Init
++
 +PRODUCT_SYSTEM_EXT_PROPERTIES += \
 +    ro.audio.ihaladaptervendorextension_enabled=true
 +
@@ -625,77 +629,81 @@ index 928f035..ee479c3 100644
 +# The stock vendor still registers a hwbinder HAL. Devices that launched on
 +# API 35 do not get hwservicemanager by default.
 +PRODUCT_HIDL_ENABLED := true
- PRODUCT_PACKAGES += \
--    init.mmi.overlay.rc \
--    init.vendor.st21nfc.rc
++PRODUCT_PACKAGES += \
 +    android.hidl.allocator@1.0-service \
 +    android.hidl.memory@1.0-impl \
 +    hwservicemanager
- 
--# LiveDisplay
--$(call soong_config_set_bool,livedisplay_sysfs,enable_af,true)
++
 +# IMS (VoLTE and VoNR calls)
 +$(call inherit-product, vendor/motorola/mona-ims/mona-ims-vendor.mk)
  
--# NFC
+-# Init
  PRODUCT_PACKAGES += \
--    android.hardware.nfc-service.st \
--    com.android.nfc_extras \
--    Tag
+-    init.mmi.overlay.rc \
+-    init.vendor.st21nfc.rc
 +    ims-ext-common \
 +    ims_ext_common.xml \
 +    qti-telephony-hidl-wrapper \
 +    qti_telephony_hidl_wrapper.xml \
 +    qti-telephony-utils \
 +    qti_telephony_utils.xml
- 
--# PowerShare
++
 +# Init
 +PRODUCT_COPY_FILES += \
 +    $(LOCAL_PATH)/init/stage1/init.mona.stage1.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.mona.stage1.rc
-+
+ 
+-# LiveDisplay
+-$(call soong_config_set_bool,livedisplay_sysfs,enable_af,true)
 +# Kernel
 +PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
-+
+ 
+-# NFC
 +# MotoActions (chop for flashlight and other Motorola gestures)
-+PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+-    android.hardware.nfc-service.st \
+-    com.android.nfc_extras \
+-    Tag
 +    MotoActions
-+
+ 
+-# PowerShare
 +# Overlays
-+PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+-    vendor.lineage.powershare-service.default
 +    FrameworksResMona \
 +    SettingsResMona \
 +    SystemUIResMona \
 +    TelephonyResMona \
 +    WifiResMona
-+
+ 
+-$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/power_supply/wireless/device/tx_mode)
 +# Partitions
 +PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
 +PRODUCT_USE_DYNAMIC_PARTITIONS := true
-+
+ 
+-# Properties
 +# Radio (receive texts without Qualcomm's telephony app)
  PRODUCT_PACKAGES += \
--    vendor.lineage.powershare-service.default
+-    hardware.sku.XT2405V.prop
 +    qcrilNrDb_mona
 +
 +PRODUCT_COPY_FILES += \
 +    $(LOCAL_PATH)/radio/init.mona.radio.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.mona.radio.rc
- 
--$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/power_supply/wireless/device/tx_mode)
++
 +# RAM Boost (Settings > System)
 +PRODUCT_COPY_FILES += \
 +    $(LOCAL_PATH)/ramboost/init.mona.ramboost.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.mona.ramboost.rc
- 
--# Properties
++
 +# Recovery
- PRODUCT_PACKAGES += \
--    hardware.sku.XT2405V.prop
++PRODUCT_PACKAGES += \
 +    android.hardware.boot-service.qti.recovery \
 +    android.hardware.fastboot-service.example_recovery \
 +    android.hardware.health-service.qti_recovery
 +
 +PRODUCT_COPY_FILES += \
 +    $(LOCAL_PATH)/recovery/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc
++
++# Stylus (Moto Note and its companions)
++$(call inherit-product-if-exists, device/motorola/mona-stylus/stylus.mk)
  
  # Soong namespaces
 -PRODUCT_SOONG_NAMESPACES += $(LOCAL_PATH)

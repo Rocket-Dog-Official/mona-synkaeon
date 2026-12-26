@@ -84,6 +84,191 @@ index 8bae96dec65..7ccc47dca21 100644
          <Preference
              android:key="date_time_settings"
              android:title="@string/date_and_time"
+diff --git a/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollEnrollingView.java b/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollEnrollingView.java
+index 08310c61ea8..615b0de8565 100644
+--- a/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollEnrollingView.java
++++ b/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollEnrollingView.java
+@@ -38,6 +38,7 @@ import android.view.LayoutInflater;
+ import android.view.Surface;
+ import android.view.View;
+ import android.view.ViewGroup;
++import android.view.ViewTreeObserver;
+ import android.view.WindowInsets;
+ import android.view.WindowManager;
+ import android.view.accessibility.AccessibilityManager;
+@@ -68,6 +69,7 @@ import java.util.Locale;
+  * View for udfps enrolling.
+  */
+ public class UdfpsEnrollEnrollingView extends GlifLayout {
++    private static final int LOW_SENSOR_BUTTON_SPACING_DP = 8;
+ 
+     private final UdfpsUtils mUdfpsUtils;
+     private final Context mContext;
+@@ -86,6 +88,10 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
+     private ObjectAnimator mHeaderScrollAnimator;
+     private boolean mIsUdfpsLocationLow;
+ 
++    // The footer button only gets its final size after the first layout.
++    private final ViewTreeObserver.OnGlobalLayoutListener mLowSensorLayoutListener =
++            this::fitProgressBarBesideFooterButton;
++
+     public UdfpsEnrollEnrollingView(Context context, AttributeSet attrs) {
+         super(context, attrs);
+         mContext = context;
+@@ -163,7 +169,52 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
+         return metrics.scaledDensity;
+     }
+ 
++    @Override
++    protected void onAttachedToWindow() {
++        super.onAttachedToWindow();
++        if (mIsUdfpsLocationLow && !mIsLandscape) {
++            getViewTreeObserver().addOnGlobalLayoutListener(mLowSensorLayoutListener);
++        }
++    }
++
++    @Override
++    protected void onDetachedFromWindow() {
++        getViewTreeObserver().removeOnGlobalLayoutListener(mLowSensorLayoutListener);
++        super.onDetachedFromWindow();
++    }
++
++    /**
++     * Makes the progress bar as large as the screen edge and the footer button allow. The sensor
++     * is beside the button here, so there is no room above the footer bar to fit it into.
++     */
++    private void fitProgressBarBesideFooterButton() {
++        if (mUdfpsEnrollView == null || mUdfpsEnrollView.getOverlayParams() == null) {
++            return;
++        }
++        final UdfpsOverlayParams params = mUdfpsEnrollView.getOverlayParams();
++        final Rect sensor = params.getSensorBounds();
++        int radius = params.getNaturalDisplayHeight() - sensor.centerY();
++        final Button button = getMixin(FooterBarMixin.class).getSecondaryButtonView();
++        if (button != null && button.getWidth() > 0) {
++            final int[] location = new int[2];
++            button.getLocationOnScreen(location);
++            // From the center of the sensor to the nearest point of the button.
++            final int dx = Math.max(0, Math.max(location[0] - sensor.centerX(),
++                    sensor.centerX() - (location[0] + button.getWidth())));
++            final int dy = Math.max(0, Math.max(location[1] - sensor.centerY(),
++                    sensor.centerY() - (location[1] + button.getHeight())));
++            final int spacing = Math.round(LOW_SENSOR_BUTTON_SPACING_DP
++                    * getResources().getDisplayMetrics().density);
++            radius = Math.min(radius, (int) Math.hypot(dx, dy) - spacing);
++        }
++        mUdfpsEnrollView.setMaxProgressBarRadius(radius);
++    }
++
+     void adjustUdfpsVieWithFooterBar() {
++        if (mIsUdfpsLocationLow && !mIsLandscape) {
++            fitProgressBarBesideFooterButton();
++            return;
++        }
+         final FrameLayout allContent = findViewById(R.id.suc_layout_status);
+         final ImageView udfpsProgressView = findViewById(
+                 R.id.udfps_enroll_animation_fp_progress_view);
+@@ -277,6 +328,14 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
+ 
+         if (!mIsLandscape) {
+             adjustPortraitPaddings();
++            if (mIsUdfpsLocationLow) {
++                // Part of the progress bar is below the content area, behind the footer bar.
++                for (ViewGroup view = (ViewGroup) mUdfpsEnrollView.getParent(); view != this;
++                        view = (ViewGroup) view.getParent()) {
++                    view.setClipChildren(false);
++                    view.setClipToPadding(false);
++                }
++            }
+         } else if (mShouldUseReverseLandscape) {
+             swapHeaderAndContent();
+         }
+diff --git a/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollView.java b/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollView.java
+index 0c80b483661..58030b5eb43 100644
+--- a/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollView.java
++++ b/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollView.java
+@@ -52,6 +52,8 @@ public class UdfpsEnrollView extends FrameLayout implements UdfpsEnrollHelper.Li
+     private ImageView mFingerprintProgressView;
+ 
+     private int mProgressBarRadius;
++    /** Longest distance from the center of the sensor to the outside of the progress bar. */
++    private int mMaxProgressBarRadius = Integer.MAX_VALUE;
+ 
+     // sensorRect may be bigger than the sensor. True sensor dimensions are defined in
+     // overlayParams.sensorBounds
+@@ -116,9 +118,7 @@ public class UdfpsEnrollView extends FrameLayout implements UdfpsEnrollHelper.Li
+         mOverlayParams = params;
+ 
+         post(() -> {
+-            mProgressBarRadius =
+-                    (int) (mOverlayParams.getScaleFactor() * getContext().getResources().getInteger(
+-                            R.integer.config_udfpsEnrollProgressBar));
++            updateProgressBarRadius();
+             mSensorRect = new Rect(mOverlayParams.getSensorBounds());
+ 
+             onSensorRectUpdated();
+@@ -142,6 +142,30 @@ public class UdfpsEnrollView extends FrameLayout implements UdfpsEnrollHelper.Li
+         onSensorRectUpdated();
+     }
+ 
++    /**
++     * Limits the progress bar to this distance from the center of the sensor, in pixels.
++     */
++    void setMaxProgressBarRadius(int maxRadius) {
++        if (maxRadius == mMaxProgressBarRadius) {
++            return;
++        }
++        mMaxProgressBarRadius = maxRadius;
++        // Before the first update, setOverlayParams() has yet to apply it.
++        if (mSensorRect != null) {
++            updateProgressBarRadius();
++            onSensorRectUpdated();
++        }
++    }
++
++    private void updateProgressBarRadius() {
++        final int radius =
++                (int) (mOverlayParams.getScaleFactor() * getContext().getResources().getInteger(
++                        R.integer.config_udfpsEnrollProgressBar));
++        final int maxRadius =
++                mMaxProgressBarRadius - mOverlayParams.getSensorBounds().width() / 2;
++        mProgressBarRadius = Math.min(radius, Math.max(0, maxRadius));
++    }
++
+     private void onSensorRectUpdated() {
+         updateDimensions();
+ 
+diff --git a/src/com/android/settings/dashboard/DashboardFragment.java b/src/com/android/settings/dashboard/DashboardFragment.java
+index b55de4b7446..1d21e2ece78 100644
+--- a/src/com/android/settings/dashboard/DashboardFragment.java
++++ b/src/com/android/settings/dashboard/DashboardFragment.java
+@@ -366,6 +366,14 @@ public abstract class DashboardFragment extends SettingsPreferenceFragment
+         return null;
+     }
+ 
++    /**
++     * Returns the key of the category to put this tile in, or null to add it to the screen itself.
++     */
++    @Nullable
++    protected String getGroupKeyForTile(Tile tile) {
++        return tile.hasGroupKey() ? tile.getGroupKey() : null;
++    }
++
+     /**
+      * Returns true if this tile should be displayed
+      */
+@@ -605,8 +613,9 @@ public abstract class DashboardFragment extends SettingsPreferenceFragment
+                 observers = mDashboardFeatureProvider.bindPreferenceToTileAndGetObservers(
+                         getActivity(), this, forceRoundedIcons, pref, tile, key,
+                         mPlaceholderPreferenceController.getOrder());
+-                if (tile.hasGroupKey()) {
+-                    Preference group = screen.findPreference(tile.getGroupKey());
++                final String groupKey = getGroupKeyForTile(tile);
++                if (groupKey != null) {
++                    Preference group = screen.findPreference(groupKey);
+                     if (group instanceof PreferenceCategory) {
+                         ((PreferenceCategory) group).addPreference(pref);
+                     } else {
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt
 new file mode 100644
 index 00000000000..5537db7669a
@@ -141,6 +326,34 @@ index f146bdf43a0..3e64f28d505 100644
              +FirmwareVersionDetailPreference()
              +LineageVersionDetailPreference()
              +SecurityPatchLevelPreference()
+diff --git a/src/com/android/settings/homepage/TopLevelSettings.java b/src/com/android/settings/homepage/TopLevelSettings.java
+index 8713d6d02ce..b457651fb4f 100644
+--- a/src/com/android/settings/homepage/TopLevelSettings.java
++++ b/src/com/android/settings/homepage/TopLevelSettings.java
+@@ -79,6 +79,9 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
+     @VisibleForTesting
+     static final String PREF_KEY_SUPPORT = "top_level_support";
+ 
++    /** In top_level_settings_expressive.xml. */
++    private static final String PERSONALIZE_CATEGORY_KEY = "top_level_personalize_category";
++
+     private boolean mIsEmbeddingActivityEnabled;
+     private TopLevelHighlightMixin mHighlightMixin;
+     private int mPaddingHorizontal;
+@@ -152,6 +155,13 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
+         return TAG;
+     }
+ 
++    /** Apps that name no category, such as Moto Note, would be left without a card. */
++    @Override
++    protected String getGroupKeyForTile(Tile tile) {
++        final String groupKey = super.getGroupKeyForTile(tile);
++        return groupKey != null ? groupKey : PERSONALIZE_CATEGORY_KEY;
++    }
++
+     @Override
+     public int getMetricsCategory() {
+         return SettingsEnums.DASHBOARD_SUMMARY;
 diff --git a/src/com/android/settings/system/RamBoostPreferenceController.java b/src/com/android/settings/system/RamBoostPreferenceController.java
 new file mode 100644
 index 00000000000..1bb6033df27

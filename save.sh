@@ -12,7 +12,8 @@ frameworks/base hardware/motorola packages/apps/Settings packages/modules/Connec
 vendor/unbundled_google/packages/SettingsGoogle
 vendor/unbundled_google/packages/SystemUIGoogle"
 # Folders that are only ours: saved as files.
-FOLDERS="device/motorola/mona-ims device/motorola/mona-stock device/motorola/mona-su"
+FOLDERS="device/motorola/mona-ims device/motorola/mona-stock device/motorola/mona-stylus
+device/motorola/mona-su"
 # Single files outside those folders. Never add anything from evolution-priv/keys.
 FILES="kernel/motorola/.find-ignore vendor/evolution-priv/generate-keys.sh"
 # Too large or copyrighted: only their checksums are saved.
@@ -47,7 +48,7 @@ cd "$SRC"
     mkdir -p "$TMP/tree/$(dirname "$f")"
     cp -p "$f" "$TMP/tree/$f"
 done
-find device/motorola/mona-stock device/motorola/mona-su vendor/motorola/mona-ims -type f \
+find device/motorola/mona-stock device/motorola/mona-stylus device/motorola/mona-su vendor/motorola/mona-ims -type f \
     \( -path 'vendor/*' -o -name '*.img' -o -name '*.apk' -o -name Image \
     -o -path '*/mona-stock/sepolicy/*' -o -path '*/mona-stock/qcrilNr.db' \) -print0 |
     sort -z | xargs -0 sha256sum > "$TMP/left-out.sha256"

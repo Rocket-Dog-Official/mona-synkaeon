@@ -426,6 +426,336 @@ index 9ee27f5c2c29..9c4180080e6e 100644
                          if (mAllowGesture) {
                              if (mBackAnimation == null) {
                                  pilferPointers(ev.getDisplayId());
+diff --git a/services/core/java/com/android/server/input/InputManagerService.java b/services/core/java/com/android/server/input/InputManagerService.java
+index 302e6ccb3085..e05a3c604099 100644
+--- a/services/core/java/com/android/server/input/InputManagerService.java
++++ b/services/core/java/com/android/server/input/InputManagerService.java
+@@ -497,6 +497,10 @@ public class InputManagerService extends IInputManager.Stub
+     /** Whether to use the dev/input/event or uevent subsystem for the audio jack. */
+     final boolean mUseDevInputEventForAudioJack;
+ 
++    /** Pen slot and pen mode of Motorola stylus phones. Null before systemRunning and on others. */
++    @Nullable
++    private volatile MotoStylusController mMotoStylusController;
++
+     private final Object mFocusEventDebugViewLock = new Object();
+     @GuardedBy("mFocusEventDebugViewLock")
+     @Nullable
+@@ -709,6 +713,13 @@ public class InputManagerService extends IInputManager.Stub
+             setSensorPrivacy(Sensors.CAMERA, true);
+         }
+ 
++        final MotoStylusController motoStylusController = MotoStylusController.create(mContext);
++        if (motoStylusController != null) {
++            mMotoStylusController = motoStylusController;
++            motoStylusController.systemRunning(getSwitchState(-1 /* deviceId */,
++                    InputDevice.SOURCE_ANY, MotoStylusController.SW_PEN_INSERTED));
++        }
++
+         IntentFilter filter = new IntentFilter(BluetoothDevice.ACTION_ALIAS_CHANGED);
+         filter.addAction(Intent.ACTION_SHUTDOWN);
+         mContext.registerReceiver(new BroadcastReceiver() {
+@@ -2805,6 +2816,13 @@ public class InputManagerService extends IInputManager.Stub
+ 
+             setSensorPrivacy(Sensors.MICROPHONE, micMute);
+         }
++
++        final MotoStylusController motoStylusController = mMotoStylusController;
++        if (motoStylusController != null
++                && (switchMask & MotoStylusController.SW_PEN_INSERTED_BIT) != 0) {
++            motoStylusController.notifyPenSwitch(
++                    (switchValues & MotoStylusController.SW_PEN_INSERTED_BIT) != 0);
++        }
+     }
+ 
+     // Set the sensor privacy state based on the hardware toggles switch states
+diff --git a/services/core/java/com/android/server/input/MotoStylusController.java b/services/core/java/com/android/server/input/MotoStylusController.java
+new file mode 100644
+index 000000000000..5c3decf5e874
+--- /dev/null
++++ b/services/core/java/com/android/server/input/MotoStylusController.java
+@@ -0,0 +1,253 @@
++/*
++ * SPDX-FileCopyrightText: Evolution X
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.server.input;
++
++import android.annotation.NonNull;
++import android.annotation.Nullable;
++import android.app.ActivityManager;
++import android.app.AppOpsManager;
++import android.content.BroadcastReceiver;
++import android.content.ComponentName;
++import android.content.ContentResolver;
++import android.content.Context;
++import android.content.Intent;
++import android.content.IntentFilter;
++import android.content.ServiceConnection;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageManager;
++import android.database.ContentObserver;
++import android.os.Handler;
++import android.os.IBinder;
++import android.os.Parcel;
++import android.os.RemoteException;
++import android.os.ServiceManager;
++import android.os.UserHandle;
++import android.os.UserManager;
++import android.provider.Settings;
++import android.util.Slog;
++
++import com.android.internal.os.BackgroundThread;
++
++/**
++ * Support for Motorola phones with a stylus in a slot, for Motorola's own notes app (Moto Note).
++ *
++ * <p>It publishes whether the pen is in its slot, keeps the app's stylus service running, and
++ * passes the pen mode the app asks for on to Motorola's stylus HAL. The app side of the two
++ * settings is in the moto-core_services library in device/motorola/mona-stylus.
++ *
++ * <p>Everything after {@link #create} runs on the background thread, never on the input threads.
++ */
++final class MotoStylusController {
++    private static final String TAG = "MotoStylusController";
++
++    /** Switch code: the pen is in its slot. SW_PEN_INSERTED in input-event-codes.h. */
++    static final int SW_PEN_INSERTED = 0x0f;
++    static final int SW_PEN_INSERTED_BIT = 1 << SW_PEN_INSERTED;
++
++    /** Settings.Global: 1 while the pen is in its slot, 0 while it is out. */
++    private static final String SETTING_PEN_INSERTED = "moto_pen_inserted";
++    /** Settings.System: the pen mode the app asked for, 0 or 1. */
++    private static final String SETTING_STYLUS_MODE = "moto_stylus_mode";
++
++    private static final String HAL_DESCRIPTOR = "com.motorola.hardware.display.stylus.IMotStylus";
++    private static final String HAL_SERVICE = HAL_DESCRIPTOR + "/default";
++    private static final int TRANSACTION_ENABLE_STYLUS_MODE_SETTING = 1;
++
++    private static final String APP_PACKAGE = "com.motorola.stylus";
++    private static final ComponentName APP_SERVICE =
++            new ComponentName(APP_PACKAGE, "com.motorola.stylus.StylusService");
++    private static final String ACTION_EXPERIENCE = "com.motorola.intent.action.EXPERIENCE";
++    private static final long REBIND_DELAY_MS = 10_000;
++
++    private final Context mContext;
++    private final ContentResolver mResolver;
++    private final Handler mHandler = BackgroundThread.getHandler();
++    private final Runnable mBindRunnable = this::bindApp;
++
++    /** Set while a binding is requested, whether or not the service is up. */
++    @Nullable
++    private ServiceConnection mConnection;
++
++    private MotoStylusController(Context context) {
++        mContext = context;
++        mResolver = context.getContentResolver();
++    }
++
++    /** Returns null on phones without Motorola's stylus HAL. */
++    @Nullable
++    static MotoStylusController create(@NonNull Context context) {
++        try {
++            return ServiceManager.isDeclared(HAL_SERVICE)
++                    ? new MotoStylusController(context) : null;
++        } catch (RuntimeException e) {
++            Slog.e(TAG, "Could not look for " + HAL_SERVICE, e);
++            return null;
++        }
++    }
++
++    /** @param penSwitchState the current state of {@link #SW_PEN_INSERTED}, below 0 if unknown. */
++    void systemRunning(int penSwitchState) {
++        mHandler.post(() -> {
++            if (penSwitchState >= 0) {
++                publishPenState(penSwitchState > 0);
++            }
++
++            // The HAL forgets the mode when the phone restarts.
++            applyStylusMode();
++            mResolver.registerContentObserver(Settings.System.getUriFor(SETTING_STYLUS_MODE),
++                    false /* notifyForDescendants */, new ContentObserver(mHandler) {
++                        @Override
++                        public void onChange(boolean selfChange) {
++                            applyStylusMode();
++                        }
++                    }, UserHandle.USER_ALL);
++
++            final IntentFilter filter = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
++            filter.addAction(Intent.ACTION_USER_SWITCHED);
++            mContext.registerReceiverForAllUsers(new BroadcastReceiver() {
++                @Override
++                public void onReceive(Context context, Intent intent) {
++                    if (intent.getIntExtra(Intent.EXTRA_USER_HANDLE, UserHandle.USER_NULL)
++                            != ActivityManager.getCurrentUser()) {
++                        // A work profile or private space was unlocked.
++                        return;
++                    }
++                    unbindApp();
++                    bindApp();
++                    applyStylusMode();
++                }
++            }, filter, null /* broadcastPermission */, mHandler);
++            bindApp();
++        });
++    }
++
++    void notifyPenSwitch(boolean inserted) {
++        mHandler.post(() -> publishPenState(inserted));
++    }
++
++    private void publishPenState(boolean inserted) {
++        Slog.i(TAG, "Pen is " + (inserted ? "in" : "out"));
++        Settings.Global.putInt(mResolver, SETTING_PEN_INSERTED, inserted ? 1 : 0);
++    }
++
++    private void applyStylusMode() {
++        final int mode = Settings.System.getIntForUser(mResolver, SETTING_STYLUS_MODE,
++                -1 /* def */, ActivityManager.getCurrentUser());
++        if (mode != 0 && mode != 1) {
++            return;
++        }
++        final IBinder hal = ServiceManager.checkService(HAL_SERVICE);
++        if (hal == null) {
++            Slog.e(TAG, HAL_SERVICE + " not found");
++            return;
++        }
++        final Parcel data = Parcel.obtain(hal);
++        final Parcel reply = Parcel.obtain();
++        try {
++            data.writeInterfaceToken(HAL_DESCRIPTOR);
++            data.writeInt(mode);
++            hal.transact(TRANSACTION_ENABLE_STYLUS_MODE_SETTING, data, reply, 0 /* flags */);
++            reply.readException();
++        } catch (RemoteException | RuntimeException e) {
++            Slog.e(TAG, "Could not set stylus mode " + mode, e);
++        } finally {
++            reply.recycle();
++            data.recycle();
++        }
++    }
++
++    private void bindApp() {
++        mHandler.removeCallbacks(mBindRunnable);
++        if (mConnection != null) {
++            return;
++        }
++        final int userId = ActivityManager.getCurrentUser();
++        final UserManager userManager = mContext.getSystemService(UserManager.class);
++        if (userManager == null || !userManager.isUserUnlocked(userId)) {
++            // ACTION_USER_UNLOCKED follows.
++            return;
++        }
++
++        final ApplicationInfo app;
++        try {
++            app = mContext.getPackageManager().getApplicationInfoAsUser(
++                    APP_PACKAGE, 0 /* flags */, userId);
++        } catch (PackageManager.NameNotFoundException e) {
++            return;
++        }
++        // Only the app that came with the phone, not another one that took its name.
++        if (!app.isPrivilegedApp()) {
++            return;
++        }
++        allowOverlay(app);
++
++        final ServiceConnection connection = new ServiceConnection() {
++            @Override
++            public void onServiceConnected(ComponentName name, IBinder service) {
++                Slog.i(TAG, "Connected to " + name.flattenToShortString());
++            }
++
++            @Override
++            public void onServiceDisconnected(ComponentName name) {
++                // It comes back by itself.
++                Slog.w(TAG, "Lost " + name.flattenToShortString());
++            }
++
++            @Override
++            public void onBindingDied(ComponentName name) {
++                // The app was updated, for example.
++                if (mConnection == this) {
++                    unbindApp();
++                    mHandler.postDelayed(mBindRunnable, REBIND_DELAY_MS);
++                }
++            }
++        };
++        final Intent intent = new Intent(ACTION_EXPERIENCE).setComponent(APP_SERVICE);
++        // The foreground flag also keeps the app's setting observers from being delayed.
++        final int flags = Context.BIND_AUTO_CREATE | Context.BIND_FOREGROUND_SERVICE;
++        mConnection = connection;
++        try {
++            if (mContext.bindServiceAsUser(
++                    intent, connection, flags, mHandler, UserHandle.of(userId))) {
++                return;
++            }
++            Slog.w(TAG, "Could not bind to " + APP_SERVICE.flattenToShortString());
++        } catch (RuntimeException e) {
++            Slog.e(TAG, "Could not bind to " + APP_SERVICE.flattenToShortString(), e);
++        }
++        unbindApp();
++    }
++
++    private void unbindApp() {
++        final ServiceConnection connection = mConnection;
++        mConnection = null;
++        if (connection == null) {
++            return;
++        }
++        try {
++            mContext.unbindService(connection);
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "Could not unbind", e);
++        }
++    }
++
++    /**
++     * Lets the app show its menu over other apps, as on the stock system. The user can turn this
++     * off in Settings, and it then stays off.
++     */
++    private void allowOverlay(ApplicationInfo app) {
++        final AppOpsManager appOps = mContext.getSystemService(AppOpsManager.class);
++        if (appOps == null) {
++            return;
++        }
++        final int mode = appOps.unsafeCheckOpRawNoThrow(
++                AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, app.uid, APP_PACKAGE);
++        if (mode == AppOpsManager.MODE_DEFAULT) {
++            appOps.setMode(AppOpsManager.OP_SYSTEM_ALERT_WINDOW, app.uid, APP_PACKAGE,
++                    AppOpsManager.MODE_ALLOWED);
++        }
++    }
++}
+diff --git a/services/core/java/com/android/server/location/LocationManagerService.java b/services/core/java/com/android/server/location/LocationManagerService.java
+index f29c5c1aa8a6..da110ab4db8f 100644
+--- a/services/core/java/com/android/server/location/LocationManagerService.java
++++ b/services/core/java/com/android/server/location/LocationManagerService.java
+@@ -255,6 +255,9 @@ public class LocationManagerService extends ILocationManager.Stub implements
+ 
+     private static final String ATTRIBUTION_TAG = "LocationService";
+ 
++    /** Motorola's notes app on phones with a stylus. */
++    private static final String MOTO_NOTE_PACKAGE = "com.motorola.stylus";
++
+     final Object mLock = new Object();
+ 
+     private final Context mContext;
+@@ -930,6 +933,13 @@ public class LocationManagerService extends ILocationManager.Stub implements
+         request = validateLocationRequest(provider, request, identity);
+ 
+         LocationProviderManager manager = getLocationProviderManager(provider);
++        if (manager == null && NETWORK_PROVIDER.equals(provider)
++                && MOTO_NOTE_PACKAGE.equals(packageName)) {
++            // Motorola's Moto Note asks for both network and GPS without checking that they exist,
++            // and would crash here on builds without Google's network location. GPS will answer.
++            Log.w(TAG, "ignoring request for missing network provider from " + identity);
++            return;
++        }
+         Preconditions.checkArgument(manager != null, "provider \"%s\" does not exist", provider);
+ 
+         manager.registerLocationRequest(request, identity, permissionLevel, listener);
 diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
 index bde77f6b7dc1..8a9c33ab03ed 100644
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
@@ -507,3 +837,31 @@ index bde77f6b7dc1..8a9c33ab03ed 100644
              if (!cameraId.equals(mRearFlashCameraId)) return;
              mTorchEnabled = false;
              cancelTorchOff();
+diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
+index 69c86933a560..ea7bf0593e3d 100644
+--- a/services/core/java/com/android/server/wm/WindowManagerService.java
++++ b/services/core/java/com/android/server/wm/WindowManagerService.java
+@@ -2500,7 +2500,22 @@ public class WindowManagerService extends IWindowManager.Stub
+                 && mHidingNonSystemOverlayWindowsCountPerUid.containsKey(win.getOwningUid())) {
+             return false;
+         }
+-        return true;
++        return !isMotoNoteOverSystemScreen(win);
++    }
++
++    /**
++     * Motorola's stylus bubble stays visible over Settings, as on the stock system, where it has a
++     * window type of its own. Only for the preinstalled app, and only while nothing but the system
++     * itself asks to hide overlays: permission prompts and the package installer still hide it.
++     */
++    private boolean isMotoNoteOverSystemScreen(WindowState win) {
++        return "com.motorola.stylus".equals(win.getOwningPackage())
++                && mHidingNonSystemOverlayWindowsCountPerUid.size() == 1
++                && UserHandle.getAppId(mHidingNonSystemOverlayWindowsCountPerUid.keyAt(0))
++                        == SYSTEM_UID
++                // Never granted to an app that the user installed.
++                && hasPermission(android.Manifest.permission.STATUS_BAR, win.mSession.mPid,
++                        win.getOwningUid());
+     }
+ 
+     /**

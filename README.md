@@ -30,6 +30,7 @@ How the ROM works, how to flash it and what each change is for is described in
 | Modem backup | Unique to one phone. **Never upload it** | Your private backup |
 | `mona-stock/*.img`, `mona-stock/Image`, `mona-stock/sepolicy/`, `mona-stock/qcrilNr.db` | Motorola's, and too large | Firmware `W1VAS36.62-22-26-7-2-5`; see `mona-stock/README.md` |
 | `vendor/motorola/mona-ims/` | Motorola's calling files | Made by `mona-ims/extract-files.py` from the same firmware |
+| `mona-stylus/prebuilt/*.apk` | Motorola's stylus apps | Made by `mona-stylus/extract.sh` from firmware `W1VAS36.62-22-16-18` |
 | `mona-su/Image`, `mona-su/KernelSU-Next.apk` | Other people's downloads | See `mona-su/README.md` |
 
 ## Saving after a change

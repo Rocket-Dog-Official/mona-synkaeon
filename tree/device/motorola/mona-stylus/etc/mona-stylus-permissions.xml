@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: Evolution X
+     SPDX-License-Identifier: Apache-2.0
+-->
+<permissions>
+    <!-- Our own versions of the two Motorola libraries that Moto Note uses. -->
+    <library name="moto-core_services"
+            file="/product/framework/moto-core_services.jar" />
+    <library name="moto-settings"
+            file="/product/framework/moto-settings.jar" />
+
+    <feature name="com.motorola.stylus" />
+    <!-- With this, Moto Note asks moto-core_services which window type its menu should have.
+         Without it, it uses a Motorola window type that Android refuses. -->
+    <feature name="com.motorola.software.feature.window_flag_skip_screenshot" />
+
+    <privapp-permissions package="com.motorola.stylus">
+        <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
+        <permission name="android.permission.STATUS_BAR" />
+        <permission name="android.permission.STOP_APP_SWITCHES" />
+    </privapp-permissions>
+</permissions>
