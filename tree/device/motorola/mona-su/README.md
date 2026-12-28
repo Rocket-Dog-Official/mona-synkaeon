@@ -4,9 +4,9 @@ A personal version of `lineage_mona` with a KernelSU Next kernel and its manager
 app. The normal `lineage_mona` build uses none of this. Do not include this
 directory when submitting the device tree.
 
-    lunch lineage_mona_su-cp4a-user && m evolution
+    lunch lineage_mona_su-cp4a-user && m synk
 
-The output is named `EvolutionX-...-mona_su-...`. Both versions share
+The output is named `Synkaeon-...-mona_su-...`. Both versions share
 `out/target/product/mona`, and switching between them deletes the images and ZIPs
 of the previous one, so copy a ZIP elsewhere first.
 

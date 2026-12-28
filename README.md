@@ -1,16 +1,16 @@
-# mona on Evolution X: personal work
+# mona on Synkaeon: personal work
 
-Everything that turns the Evolution X source into the ROM for the Motorola
+Everything that turns the Synkaeon source into the ROM for the Motorola
 moto g stylus - 2025 (`mona`). Keep this repository **private**.
 
-Based on Evolution X `cnb` (Android 17). `source-versions.xml` has the exact
+Based on Synkaeon `cnb` (Android 17 QPR2). Until 2026-12-28 this was Evolution X. `source-versions.xml` has the exact
 version of every project it was saved from.
 
 ## What is here
 
 | Path | Contents |
 | --- | --- |
-| `patches/` | Changes to projects that belong to Evolution X or LineageOS. `LIST` names the version each was made for |
+| `patches/` | Changes to projects that belong to Synkaeon or LineageOS. `LIST` names the version each was made for |
 | `patches-cnb-q2/` | Patches that need a different version on QPR2 |
 | `tree/` | Folders that are only ours, in their place in the source |
 | `local_manifests/mona.xml` | The extra projects to sync for mona |
@@ -19,14 +19,14 @@ version of every project it was saved from.
 | `restore.sh` | Puts the work back into a source folder |
 
 How the ROM works, how to flash it and what each change is for is described in
-`device/motorola/mona/README-evolution.md` (inside
+`device/motorola/mona/README-synkaeon.md` (inside
 `patches/device_motorola_mona.patch`, or in the source after restoring).
 
 ## What is not here
 
 | Files | Why | Where to get them |
 | --- | --- | --- |
-| `vendor/evolution-priv/keys/` | Signing keys. **Never upload them** | Your private backup |
+| `vendor/synkaeon-priv/keys/` | Signing keys. **Never upload them** | Your private backup |
 | Modem backup | Unique to one phone. **Never upload it** | Your private backup |
 | `mona-stock/*.img`, `mona-stock/Image`, `mona-stock/sepolicy/`, `mona-stock/qcrilNr.db` | Motorola's, and too large | Firmware `W1VAS36.62-22-26-7-2-5`; see `mona-stock/README.md` |
 | `vendor/motorola/mona-ims/` | Motorola's calling files | Made by `mona-ims/extract-files.py` from the same firmware |
@@ -43,20 +43,27 @@ How the ROM works, how to flash it and what each change is for is described in
 `save.sh` only reads the source, and stops if it finds something that looks like
 a private key.
 
-## Moving the source to QPR2 (branch `cnb-q2`)
+## Syncing newer versions
 
 Keep a copy of the last good ROM ZIP outside `out/` first. Then, in the source:
 
-    ~/mona-evolution/save.sh                 # then commit and push
-    ~/mona-evolution/restore.sh --undo .     # stops if anything is not in the backup
-    repo init -b cnb-q2                      # or cnb, once QPR2 is merged there
-    repo sync -c -j6 --no-tags --no-clone-bundle --force-sync
-    ~/mona-evolution/restore.sh --check .
-    ~/mona-evolution/restore.sh .
+    ./mona-evolution/save.sh                 # then commit
+    ./mona-evolution/restore.sh --undo .     # stops if anything is not in the backup
+    repo sync -c -j8 --no-tags --no-clone-bundle --force-sync
+    ./mona-evolution/restore.sh --check .
+    ./mona-evolution/restore.sh .
 
 Never use `--force-checkout` or `--force-remove-dirty`: they delete our changes.
-`patches-cnb-q2/` has the versions of patches that differ on QPR2; `restore.sh`
-picks them by itself. The lunch release changes from `cp2a` to `cp4a`.
+
+## Coming from Evolution X
+
+Synkaeon is a renamed Evolution X. The differences that matter here:
+
+- signing keys are read from `vendor/synkaeon-priv` (was `vendor/evolution-priv`)
+- the build target is `m synk` (was `m evolution`)
+- ccache is off unless `USE_CCACHE=1`; `device/motorola/mona/vendorsetup.sh` sets it
+- the lock screen shortcut and round fingerprint blur fixes are upstream now, so
+  they are no longer patches here
 
 ## Restoring, or moving to a new Android version
 

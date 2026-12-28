@@ -1,12 +1,12 @@
 #!/bin/bash
-# Copies the current mona work from the Evolution X source into this folder.
+# Copies the current mona work from the Synkaeon source into this folder.
 # Usage: ./save.sh [source folder]     It never changes the source.
 set -euo pipefail
 SRC=$(realpath "${1:-/run/media/rocketdog/SSD/android/evox-mona}")
 HERE=$(cd "$(dirname "$0")" && pwd)
-[ -f "$SRC/build/envsetup.sh" ] || { echo "Not an Evolution X source folder: $SRC"; exit 1; }
+[ -f "$SRC/build/envsetup.sh" ] || { echo "Not a Synkaeon source folder: $SRC"; exit 1; }
 
-# Projects that belong to Evolution X or LineageOS: saved as patches.
+# Projects that belong to Synkaeon or LineageOS: saved as patches.
 PROJECTS="build/make device/motorola/mona device/motorola/sm6475-common
 frameworks/base hardware/motorola packages/apps/Settings packages/modules/Connectivity system/core
 vendor/unbundled_google/packages/SettingsGoogle
@@ -14,8 +14,8 @@ vendor/unbundled_google/packages/SystemUIGoogle"
 # Folders that are only ours: saved as files.
 FOLDERS="device/motorola/mona-ims device/motorola/mona-stock device/motorola/mona-stylus
 device/motorola/mona-su"
-# Single files outside those folders. Never add anything from evolution-priv/keys.
-FILES="kernel/motorola/.find-ignore vendor/evolution-priv/generate-keys.sh"
+# Single files outside those folders. Never add anything from synkaeon-priv/keys.
+FILES="kernel/motorola/.find-ignore vendor/synkaeon-priv/generate-keys.sh"
 # Too large or copyrighted: only their checksums are saved.
 SKIP=(! -name '*.img' ! -name '*.apk' ! -name Image ! -path '*/mona-stock/sepolicy/*'
       ! -path '*/mona-stock/qcrilNr.db')

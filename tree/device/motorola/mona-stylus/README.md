@@ -30,6 +30,11 @@ source folder without them does not build this directory's modules.
   the app's vibrate option is on. The app's own 50 ms on insertion is not felt.
 - `com.motorola.software.feature.window_flag_skip_screenshot` must stay
   declared, or the menu asks for a window type that Android refuses.
+- Settings hides other apps' floating windows. `WindowManagerService`
+  (`isMotoNoteOverSystemScreen`) lets the bubble stay over the system's own
+  screens, but not over permission prompts or the package installer.
+- Moto Note names no category for its Settings entry. `TopLevelSettings` puts
+  such entries in the card with Apps, Sound and Display.
 
 ## Builds without Google
 
@@ -37,12 +42,6 @@ Moto Note asks for network location without checking that it exists, and would
 crash when it records the last pen location. `LocationManagerService` ignores
 that one request, so it uses GPS, which rarely works indoors. Google Drive
 backup of notes does not work.
-
-- Settings hides other apps' floating windows. `WindowManagerService`
-  (`isMotoNoteOverSystemScreen`) lets the bubble stay over the system's own
-  screens, but not over permission prompts or the package installer.
-- Moto Note names no category for its Settings entry. `TopLevelSettings` puts
-  such entries in the card with Apps, Sound and Display.
 
 ## Left out
 

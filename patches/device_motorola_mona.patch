@@ -23,8 +23,19 @@ index 0000000..6922678
 +    $(wildcard device/motorola/mona/recovery/sepolicy/*) \
 +    $(wildcard device/motorola/mona-stock/sepolicy/*)
 +endif
+diff --git a/AndroidProducts.mk b/AndroidProducts.mk
+index 7f77583..e0c8d85 100644
+--- a/AndroidProducts.mk
++++ b/AndroidProducts.mk
+@@ -15,4 +15,5 @@
+ #
+ 
+ PRODUCT_MAKEFILES := \
+-    $(LOCAL_DIR)/lineage_mona.mk
++    $(LOCAL_DIR)/lineage_mona.mk \
++    $(LOCAL_DIR)/lineage_mona_vanilla.mk
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 692a487..cef852b 100644
+index 692a487..6a96683 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,50 +1,141 @@
@@ -49,7 +60,7 @@ index 692a487..cef852b 100644
 +# Stage 1 bring-up: Android 17 system, system_ext, product, init_boot and
 +# recovery on top of the unmodified stock kernel and vendor images. This does
 +# not include sm6475-common, which needs a kernel tree and vendor blobs that
-+# do not exist for mona yet. See README-evolution.md.
++# do not exist for mona yet. See README-synkaeon.md.
 +
  DEVICE_PATH := device/motorola/mona
 +STOCK_PATH := device/motorola/mona-stock
@@ -198,13 +209,13 @@ index 692a487..cef852b 100644
 +BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 22
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
-diff --git a/README-evolution.md b/README-evolution.md
+diff --git a/README-synkaeon.md b/README-synkaeon.md
 new file mode 100644
-index 0000000..a5d866e
+index 0000000..6f83f03
 --- /dev/null
-+++ b/README-evolution.md
-@@ -0,0 +1,167 @@
-+# mona on Evolution X (Android 17): stage 1
++++ b/README-synkaeon.md
+@@ -0,0 +1,181 @@
++# mona on Synkaeon (Android 17): stage 1
 +
 +Goal of this stage: get Android 17 to boot. It builds system, system_ext,
 +product, boot, init_boot, recovery and vbmeta, and ships Motorola's Android 16
@@ -264,6 +275,10 @@ index 0000000..a5d866e
 +`adb logcat -s MotoUdfpsLocalHbm`.
 +
 +The icon is sized from `pixel_pitch` in the same overlay (microns per pixel).
++
++The builds without Google use the Settings app from `packages/apps/Settings`. It
++moves "Do it later" beside the sensor by itself; our change there keeps the
++progress ring from shrinking to nothing.
 +
 +## Moto gestures
 +
@@ -350,15 +365,25 @@ index 0000000..a5d866e
 +
 +When moving to a user build, wipe data so no debug settings or logs remain.
 +
++## Without Google
++
++    lunch lineage_mona_vanilla-cp4a-user && m synk
++
++`lineage_mona_vanilla` is `lineage_mona` with `WITH_GMS := false`: no Google
++apps, Play Store or Play services, and Synkaeon's own apps instead. Like
++`lineage_mona`, it has the stock kernel and no root. The output is named
++`Synkaeon-...-mona_vanilla-...-Vanilla-...`. Wipe the phone when changing
++between a version with and one without Google.
++
 +## User builds and signing
 +
 +`lunch lineage_mona-cp4a-user` (or `lineage_mona_su-cp4a-user`) gives the build
 +for daily use: ADB is off until it is turned on in Developer options, and then
 +asks to authorise each computer.
 +
-+If `vendor/evolution-priv/keys/keys.mk` exists, every build is signed with the
++If `vendor/synkaeon-priv/keys/keys.mk` exists, every build is signed with the
 +private keys next to it instead of the public AOSP ones, system modules (APEX)
-+included. `vendor/evolution-priv/generate-keys.sh` creates missing keys and never
++included. `vendor/synkaeon-priv/generate-keys.sh` creates missing keys and never
 +replaces existing ones. Keep the keys private and backed up: without them the
 +installed ROM can only be replaced after a wipe. Moving from public to private
 +keys needs a wipe once, so use `flash/flash-rom.sh`.
@@ -725,17 +750,9 @@ index 928f035..bd2bfb4 100644
 +PRODUCT_SOONG_NAMESPACES += \
 +    $(LOCAL_PATH) \
 +    hardware/motorola
-diff --git a/evolution.dependencies b/evolution.dependencies
-new file mode 100644
-index 0000000..0d4f101
---- /dev/null
-+++ b/evolution.dependencies
-@@ -0,0 +1,2 @@
-+[
-+]
 diff --git a/flash/common.sh b/flash/common.sh
 new file mode 100644
-index 0000000..466274d
+index 0000000..f43acce
 --- /dev/null
 +++ b/flash/common.sh
 @@ -0,0 +1,87 @@
@@ -773,7 +790,7 @@ index 0000000..466274d
 +# Say which build is about to be flashed.
 +show_build() {
 +    local v t k
-+    v="$(sed -n 's/^ro.evolution.build.version=//p' "$1/product/etc/build.prop" 2>/dev/null | head -1 || true)"
++    v="$(sed -n 's/^ro\.\(synkaeon\|evolution\)\.build\.version=//p' "$1/product/etc/build.prop" 2>/dev/null | head -1 || true)"
 +    t="$(sed -n 's/^PREVIOUS_BUILD_CONFIG := //p' "$1/previous_build_config.mk" 2>/dev/null | head -1 || true)"
 +    k="$(grep -a -m1 -o 'Linux version [^ ]*' "$1/boot.img" | head -1 || true)"
 +    echo "Build:  ${v:-unknown}"
@@ -998,6 +1015,24 @@ index 7ec839a..76ac97b 100644
 -    BuildFingerprint="motorola/mona_g/mona:16/W1VAS36.62-22-16-1-18/285398a-18976c:user/release-keys"
 +    BuildDesc="mona_g-user 16 W1VAS36.62-22-26-7-2-5 5019be-84075e release-keys MW-292" \
 +    BuildFingerprint="motorola/mona_g/mona:16/W1VAS36.62-22-26-7-2-5/5019be-84075e:user/release-keys"
+diff --git a/lineage_mona_vanilla.mk b/lineage_mona_vanilla.mk
+new file mode 100644
+index 0000000..325c130
+--- /dev/null
++++ b/lineage_mona_vanilla.mk
+@@ -0,0 +1,12 @@
++#
++# SPDX-FileCopyrightText: The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++
++# lineage_mona without Google apps and services. This has to come first: the
++# makefiles below decide on it, and it also overrides the environment.
++WITH_GMS := false
++
++$(call inherit-product, device/motorola/mona/lineage_mona.mk)
++
++PRODUCT_NAME := lineage_mona_vanilla
 diff --git a/product-stage1.prop b/product-stage1.prop
 new file mode 100644
 index 0000000..63872d5
@@ -1640,6 +1675,14 @@ index 0000000..c628748
 +    <integer name="config_wifiHardwareSoftapMaxClientCount">10</integer>
 +    <string name="config_wifiSoftap5gChannelList" translatable="false">36-161</string>
 +</resources>
+diff --git a/synkaeon.dependencies b/synkaeon.dependencies
+new file mode 100644
+index 0000000..0d4f101
+--- /dev/null
++++ b/synkaeon.dependencies
+@@ -0,0 +1,2 @@
++[
++]
 diff --git a/system_ext-stage1.prop b/system_ext-stage1.prop
 new file mode 100644
 index 0000000..e545acb
@@ -1656,3 +1699,11 @@ index 0000000..e545acb
 +persist.bluetooth.leaudio.notify.idle.during.call=true
 +persist.bluetooth.leaudio_offload.disabled=false
 +ro.bluetooth.leaudio_offload.supported=true
+diff --git a/vendorsetup.sh b/vendorsetup.sh
+new file mode 100644
+index 0000000..325c4e7
+--- /dev/null
++++ b/vendorsetup.sh
+@@ -0,0 +1,2 @@
++# Synkaeon only sets up ccache when asked. Rebuilds are much faster with it.
++export USE_CCACHE="${USE_CCACHE:-1}"

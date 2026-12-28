@@ -1,7 +1,7 @@
 diff --git a/.find-ignore b/.find-ignore
 new file mode 100644
-index 0000000..540fdf4
+index 0000000..92e099d
 --- /dev/null
 +++ b/.find-ignore
 @@ -0,0 +1 @@
-+Read by Soong's file finder: skip Android.bp files below this directory. See device/motorola/mona/README-evolution.md
++Read by Soong's file finder: skip Android.bp files below this directory. See device/motorola/mona/README-synkaeon.md

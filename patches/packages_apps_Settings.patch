@@ -1,8 +1,8 @@
-diff --git a/res/values/evolution_arrays.xml b/res/values/evolution_arrays.xml
-index b92f83d4e3d..598befc9ea4 100644
---- a/res/values/evolution_arrays.xml
-+++ b/res/values/evolution_arrays.xml
-@@ -161,4 +161,20 @@
+diff --git a/res/values/synkaeon_arrays.xml b/res/values/synkaeon_arrays.xml
+index 15c7cda2cf3..79cc3e9804f 100644
+--- a/res/values/synkaeon_arrays.xml
++++ b/res/values/synkaeon_arrays.xml
+@@ -132,4 +132,20 @@
          <item>172800000</item>
          <item>259200000</item>
      </string-array>
@@ -23,10 +23,10 @@ index b92f83d4e3d..598befc9ea4 100644
 +        <item>16</item>
 +    </string-array>
  </resources>
-diff --git a/res/values/evolution_config.xml b/res/values/evolution_config.xml
+diff --git a/res/values/synkaeon_config.xml b/res/values/synkaeon_config.xml
 index 98f28f4c016..01b9664ea03 100644
---- a/res/values/evolution_config.xml
-+++ b/res/values/evolution_config.xml
+--- a/res/values/synkaeon_config.xml
++++ b/res/values/synkaeon_config.xml
 @@ -35,4 +35,7 @@
  
      <!-- Device image for HW info -->
@@ -35,10 +35,10 @@ index 98f28f4c016..01b9664ea03 100644
 +    <!-- Whether the device's init scripts support RAM Boost (persist.sys.ram_boost_gb) -->
 +    <bool name="config_ram_boost_supported" translatable="false">false</bool>
  </resources>
-diff --git a/res/values/evolution_strings.xml b/res/values/evolution_strings.xml
-index 57909097342..08caaebb905 100644
---- a/res/values/evolution_strings.xml
-+++ b/res/values/evolution_strings.xml
+diff --git a/res/values/synkaeon_strings.xml b/res/values/synkaeon_strings.xml
+index 7283df95dd5..f53272523ae 100644
+--- a/res/values/synkaeon_strings.xml
++++ b/res/values/synkaeon_strings.xml
 @@ -9,7 +9,8 @@
  
      <!-- Android version screen, build maintainer -->
@@ -269,12 +269,24 @@ index b55de4b7446..1d21e2ece78 100644
                      if (group instanceof PreferenceCategory) {
                          ((PreferenceCategory) group).addPreference(pref);
                      } else {
+diff --git a/src/com/android/settings/deviceinfo/firmwareversion/BasebandVersionPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/BasebandVersionPreference.kt
+index b56d0d6cc30..92f7169e85f 100644
+--- a/src/com/android/settings/deviceinfo/firmwareversion/BasebandVersionPreference.kt
++++ b/src/com/android/settings/deviceinfo/firmwareversion/BasebandVersionPreference.kt
+@@ -74,7 +74,6 @@ class BasebandVersionPreference :
+ 
+     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
+         super.bind(preference, metadata)
+-        preference.isSelectable = false
+         preference.isCopyingEnabled = true
+     }
+ 
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt
 new file mode 100644
-index 00000000000..5537db7669a
+index 00000000000..7e82b8bc1b8
 --- /dev/null
 +++ b/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,38 @@
 +/*
 + * SPDX-FileCopyrightText: Evolution X
 + * SPDX-License-Identifier: Apache-2.0
@@ -307,7 +319,6 @@ index 00000000000..5537db7669a
 +
 +    override fun bind(preference: Preference, metadata: PreferenceMetadata) {
 +        super.bind(preference, metadata)
-+        preference.isSelectable = false
 +        preference.isCopyingEnabled = true
 +    }
 +
@@ -315,17 +326,53 @@ index 00000000000..5537db7669a
 +        context.getString(R.string.build_maintainer_summary)
 +}
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt b/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
-index f146bdf43a0..3e64f28d505 100644
+index 3032c25dd97..8260878bb88 100644
 --- a/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
 +++ b/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
 @@ -72,6 +72,7 @@ open class FirmwareVersionScreen : PreferenceScreenMixin, PreferenceSummaryProvi
          preferenceHierarchy(context) {
-             +EvolutionXLogoPreference()
+             +SynkaeonLogoPreference()
              +AboutDeviceNamePreference()
 +            +BuildMaintainerPreference()
              +FirmwareVersionDetailPreference()
              +LineageVersionDetailPreference()
              +SecurityPatchLevelPreference()
+diff --git a/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt
+index ddf319ccb1c..83637fc396d 100644
+--- a/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt
++++ b/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt
+@@ -38,7 +38,6 @@ class LineageBuildDatePreference :
+ 
+     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
+         super.bind(preference, metadata)
+-        preference.isSelectable = false
+         preference.isCopyingEnabled = true
+     }
+ 
+diff --git a/src/com/android/settings/deviceinfo/firmwareversion/LineageVendorSecurityPatchLevelPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/LineageVendorSecurityPatchLevelPreference.kt
+index 58e491675c0..dad1c0497da 100644
+--- a/src/com/android/settings/deviceinfo/firmwareversion/LineageVendorSecurityPatchLevelPreference.kt
++++ b/src/com/android/settings/deviceinfo/firmwareversion/LineageVendorSecurityPatchLevelPreference.kt
+@@ -53,7 +53,6 @@ class LineageVendorSecurityPatchLevelPreference :
+ 
+     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
+         super.bind(preference, metadata)
+-        preference.isSelectable = false
+         preference.isCopyingEnabled = true
+     }
+ 
+diff --git a/src/com/android/settings/deviceinfo/firmwareversion/SimpleBuildNumberPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/SimpleBuildNumberPreference.kt
+index a048a161111..31f28743994 100644
+--- a/src/com/android/settings/deviceinfo/firmwareversion/SimpleBuildNumberPreference.kt
++++ b/src/com/android/settings/deviceinfo/firmwareversion/SimpleBuildNumberPreference.kt
+@@ -61,7 +61,6 @@ class SimpleBuildNumberPreference :
+ 
+     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
+         super.bind(preference, metadata)
+-        preference.isSelectable = false
+         preference.isCopyingEnabled = true
+     }
+ 
 diff --git a/src/com/android/settings/homepage/TopLevelSettings.java b/src/com/android/settings/homepage/TopLevelSettings.java
 index 8713d6d02ce..b457651fb4f 100644
 --- a/src/com/android/settings/homepage/TopLevelSettings.java
