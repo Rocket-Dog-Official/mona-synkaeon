@@ -981,10 +981,10 @@ index 0000000..5f9bf68
 +    stop vendor.qesdk-securitymgr
 +    stop vendor.qsap.qapeservice
 diff --git a/lineage_mona.mk b/lineage_mona.mk
-index 7ec839a..76ac97b 100644
+index 7ec839a..dc24cf3 100644
 --- a/lineage_mona.mk
 +++ b/lineage_mona.mk
-@@ -22,6 +22,15 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+@@ -22,6 +22,18 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
  # Inherit from mona device
  $(call inherit-product, device/motorola/mona/device.mk)
  
@@ -997,10 +997,13 @@ index 7ec839a..76ac97b 100644
 +endif
 +endif
 +
++# Shown in the ZIP name and in Settings.
++SYNK_BUILD_TYPE ?= Official
++
  # Inherit some common Lineage stuff.
  $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
  
-@@ -31,9 +40,11 @@ PRODUCT_MANUFACTURER := motorola
+@@ -31,9 +43,11 @@ PRODUCT_MANUFACTURER := motorola
  PRODUCT_BRAND := motorola
  PRODUCT_MODEL := moto g stylus - 2025
  

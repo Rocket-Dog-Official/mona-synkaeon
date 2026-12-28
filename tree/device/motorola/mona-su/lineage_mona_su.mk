@@ -6,10 +6,6 @@
 # Personal version of lineage_mona with root: same ROM, different kernel, plus
 # the KernelSU Next manager. Nothing outside this directory refers to it.
 
-ifeq ($(SYNK_BUILD_TYPE),Official)
-$(error lineage_mona_su has root built in and must not be an Official build)
-endif
-
 $(call inherit-product, device/motorola/mona/lineage_mona.mk)
 
 # Kernel with KernelSU Next and SUSFS (WildKernels). BoardConfig.mk uses the

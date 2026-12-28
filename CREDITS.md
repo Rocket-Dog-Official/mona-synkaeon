@@ -24,7 +24,7 @@ is wrong, please open an issue and it will be corrected.
 | Android Open Source Project | Android itself, tag `android-17.0.0_r2` | [android.googlesource.com](https://android.googlesource.com) |
 | LineageOS | Changes to Android, apps, hardware support and the device trees, `lineage-24.0` and `lineage-24.2` | [github.com/LineageOS](https://github.com/LineageOS) |
 | Evolution X | The ROM that Synkaeon is based on, and that this port was first made for | [github.com/Evolution-X](https://github.com/Evolution-X) |
-| Synkaeon | The ROM this builds, branch `cnb` | [manifest at ddb0ab11fe77](https://github.com/Synkaeon/manifest/tree/ddb0ab11fe7761453fa6d0ced226f6e203ebf55f) |
+| Synkaeon | The ROM this builds, branch `cnb` | [manifest at 61f45e453d1b](https://github.com/Synkaeon/manifest/tree/61f45e453d1b1e583b246434c02fc0752b5308eb) |
 | Atelier-AOSP | Interfaces and libraries for the Pixel-style system apps | [github.com/Atelier-AOSP](https://github.com/Atelier-AOSP) |
 
 Synkaeon and Evolution X also include work from many other ROMs and developers.
