@@ -2,6 +2,8 @@
 <manifest>
   <remote name="aosp" fetch="https://android.googlesource.com" review="android-review.googlesource.com" revision="refs/tags/android-17.0.0_r2"/>
   <remote name="atelier" fetch="https://github.com/Atelier-AOSP" revision="refs/heads/cp4a"/>
+  <!-- Synkaeon withdrew its copies of these projects on 2026-12-28. Evolution X has the same commits. -->
+  <remote name="evo" fetch="https://github.com/Evolution-X"/>
   <remote name="github" fetch=".." review="review.lineageos.org"/>
   <remote name="github-non-los" fetch="https://github.com"/>
   <remote name="gitlab" fetch="https://gitlab.com"/>
@@ -200,7 +202,7 @@
   <project name="OTA" path="synkaeon/OTA-VANILLA" remote="synk" revision="6894f9da81169cda8be2ec60e52bcb9283a9e5ce" upstream="cnb-vanilla" dest-branch="cnb-vanilla"/>
   <project name="art" remote="synk" revision="99b6858ce3aae4d5868dd88fcc9a2060f8f44c40" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="bionic" remote="synk" revision="9165f2452b3b07c8559ebb00b65839d89f3cbd61" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="bootable_deprecated-ota" path="bootable/deprecated-ota" remote="synk" revision="f5575e2bc04616a9496bb90b384e9c38831bd044" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-arsp-ag-sot,pdk-arsp-common,pdk-cw"/>
+  <project name="bootable_deprecated-ota" path="bootable/deprecated-ota" remote="evo" revision="f5575e2bc04616a9496bb90b384e9c38831bd044" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-arsp-ag-sot,pdk-arsp-common,pdk-cw"/>
   <project name="bootable_recovery" path="bootable/recovery" remote="synk" revision="8e41c1e610c528ac79a8435ff7455fa34ff66690" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="build" path="build/make" remote="synk" revision="9ceb841513c98e4d0fd509fcc32951efa359f844" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio">
     <linkfile src="CleanSpec.mk" dest="build/CleanSpec.mk"/>
@@ -212,7 +214,7 @@
   </project>
   <project name="build_blueprint" path="build/blueprint" remote="synk" revision="ef61d4c1f1ffc8a514075f6a4207599810198024" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,tradefed"/>
   <project name="build_soong" path="build/soong" remote="synk" revision="5065c402c0070390ebd7411f21527f645df749ab" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,tradefed"/>
-  <project name="development" remote="synk" revision="05ed797e475eb7f4ba193f8ef698f3653804c74b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="developers,pdk-cw-fs,pdk-fs,sysui-studio"/>
+  <project name="development" remote="evo" revision="05ed797e475eb7f4ba193f8ef698f3653804c74b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="developers,pdk-cw-fs,pdk-fs,sysui-studio"/>
   <project name="device/common" remote="aosp" revision="9e48dd8859c3eb6b911bcc9d1ce48a4278bd03f5" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,pdk-cw-fs"/>
   <project name="device/generic/arm64" remote="aosp" revision="71380158d818de918338e34a9cb72316fe3cfa4e" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk"/>
   <project name="device/generic/armv7-a-neon" remote="aosp" revision="7820c7396373b5f28b7aae74a28c0be36d905ce5" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk"/>
@@ -227,48 +229,48 @@
   <project name="device/google/sdv" remote="aosp" revision="9e9003801e031a59b560581e49018659a5242876" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,swcar" clone-depth="1"/>
   <project name="device/google/sdv_display_safety" remote="aosp" revision="abef59a75b4b72a8ece360c0aedf59f4fb8a3a57" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,swcar" clone-depth="1"/>
   <project name="device/sample" remote="aosp" revision="b0ec3566e78bd0d60125ed280787ce95a498829e" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk"/>
-  <project name="device_generic_car" path="device/generic/car" remote="synk" revision="7170bba59ea7989e1ecd3ab9312462b637e2a45c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="device_generic_car" path="device/generic/car" remote="evo" revision="7170bba59ea7989e1ecd3ab9312462b637e2a45c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="device_generic_goldfish" path="device/generic/goldfish" remote="synk" revision="656570537f2daf4350937584bdca02ecd237fab2" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="device_google_atv" path="device/google/atv" remote="synk" revision="a30600ad3be27d052c43167d78e24c427e22d2e6" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="broadcom_pdk,device,generic_fs,pdk"/>
-  <project name="device_google_car" path="device/google_car" remote="synk" revision="38755d4b4d2a45353ffbe10128bc8ea679603004" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="device,pdk"/>
+  <project name="device_google_atv" path="device/google/atv" remote="evo" revision="a30600ad3be27d052c43167d78e24c427e22d2e6" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="broadcom_pdk,device,generic_fs,pdk"/>
+  <project name="device_google_car" path="device/google_car" remote="evo" revision="38755d4b4d2a45353ffbe10128bc8ea679603004" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="device,pdk"/>
   <project name="device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/sm8850" remote="synk" revision="54cd368ca70dfec2925ec813b6a70fcd0ac5fda9" upstream="cnb-caf-sm8850" dest-branch="cnb-caf-sm8850" groups="kaanapali-vendor,qcom"/>
   <project name="device_synkaeon_sepolicy" path="device/lineage/sepolicy" remote="synk" revision="064675a65ed01fc9ab0fbb5943fcb9c95c3f9921" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="external_FadingEdgeLayout" path="external/FadingEdgeLayout" remote="synk" revision="0165827a1c0c7076faa236fb01dcd5f877595ecf" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="external_avb" path="external/avb" remote="synk" revision="9e375f1360147684be1ad32d0d0fa9d9304e50c0" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_avb" path="external/avb" remote="evo" revision="9e375f1360147684be1ad32d0d0fa9d9304e50c0" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="external_bouncycastle" path="external/bouncycastle" remote="synk" revision="34a00f91202b2b5a36418cf9c38ccf63f8649ad7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="external_conscrypt" path="external/conscrypt" remote="synk" revision="cf10d5727a5807fafae70349c6054966e6e5cbac" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="external_dng_sdk" path="external/dng_sdk" remote="synk" revision="820d1c2a68cf3a946949013e14d59d3f3fc951c1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="external_e2fsprogs" path="external/e2fsprogs" remote="synk" revision="e66c182cfffacbfee6bdc159fe89b06c86f194e4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="external_gptfdisk" path="external/gptfdisk" remote="synk" revision="27338979d827ce936ec60c9a0328d317fd0d1abf" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="external_libjxl" path="external/libjxl" remote="synk" revision="73212709138bdf48ea189717bc75c9b81ca6cebd" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="external_mksh" path="external/mksh" remote="synk" revision="88de77fdf08aa7592d2c524583c54480f97788e4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_conscrypt" path="external/conscrypt" remote="evo" revision="cf10d5727a5807fafae70349c6054966e6e5cbac" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_dng_sdk" path="external/dng_sdk" remote="evo" revision="820d1c2a68cf3a946949013e14d59d3f3fc951c1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_e2fsprogs" path="external/e2fsprogs" remote="evo" revision="e66c182cfffacbfee6bdc159fe89b06c86f194e4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_gptfdisk" path="external/gptfdisk" remote="evo" revision="27338979d827ce936ec60c9a0328d317fd0d1abf" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_libjxl" path="external/libjxl" remote="evo" revision="73212709138bdf48ea189717bc75c9b81ca6cebd" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_mksh" path="external/mksh" remote="evo" revision="88de77fdf08aa7592d2c524583c54480f97788e4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="external_piex" path="external/piex" remote="synk" revision="26d1cafb2b35d1c8cb08fc7f067329e6431cb7ce" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="external_rust_crates_openssl" path="external/rust/crates/openssl" remote="synk" revision="130352562c23346de908251b2eaefdc0e86bfa60" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="external_setupcompat" path="external/setupcompat" remote="synk" revision="0303b230e903c3e4d4dc0ac9d066c3fb186cb74f" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
-  <project name="external_tinyalsa" path="external/tinyalsa" remote="synk" revision="6d43e1ee132de8a736399289623f2577c5185caf" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="external_tinycompress" path="external/tinycompress" remote="synk" revision="f3c4ebb8d23933e3f43ccefe4a7c8f279fabf805" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="external_wpa_supplicant_8" path="external/wpa_supplicant_8" remote="synk" revision="d8b2a6cf50b782b96470543ef2adbdfe4955bea6" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_setupcompat" path="external/setupcompat" remote="evo" revision="0303b230e903c3e4d4dc0ac9d066c3fb186cb74f" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
+  <project name="external_tinyalsa" path="external/tinyalsa" remote="evo" revision="6d43e1ee132de8a736399289623f2577c5185caf" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_tinycompress" path="external/tinycompress" remote="evo" revision="f3c4ebb8d23933e3f43ccefe4a7c8f279fabf805" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="external_wpa_supplicant_8" path="external/wpa_supplicant_8" remote="evo" revision="d8b2a6cf50b782b96470543ef2adbdfe4955bea6" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="external_zstd" path="external/zstd" remote="synk" revision="1c4545a20aa2fc85d95093497cd6f5bb67401984" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="frameworks_av" path="frameworks/av" remote="synk" revision="ee339f3e1c465ada366707d6c26b69a34f819ea1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
   <project name="frameworks_base" path="frameworks/base" remote="synk" revision="e3c75550bf7889bf6ec9b700e8155b31c8290852" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
   <project name="frameworks_libs_systemui" path="frameworks/libs/systemui" remote="synk" revision="8f9ab8409c36e310915ffee73a9d6d6bcd2375cd" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
   <project name="frameworks_native" path="frameworks/native" remote="synk" revision="850732550c36a8865dd9bc4f0a2ba16b2f31845d" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="frameworks_opt_car_services" path="frameworks/opt/car/services" remote="synk" revision="bc2c06c43bd2301cd6382d2881967df8015843c5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
+  <project name="frameworks_opt_car_services" path="frameworks/opt/car/services" remote="evo" revision="bc2c06c43bd2301cd6382d2881967df8015843c5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="frameworks_opt_net_wifi" path="frameworks/opt/net/wifi" remote="synk" revision="d563364166fa686187948d3d50232e8caa57b2fc" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
   <project name="frameworks_opt_telephony" path="frameworks/opt/telephony" remote="synk" revision="dbb79e3b99d11c0014e4892d26a489c7b04e9b96" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
-  <project name="hardware_broadcom_wlan" path="hardware/broadcom/wlan" remote="synk" revision="c7dffc643aea15a54bc902a3dd73583725f039b7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="broadcom_wlan,pdk"/>
-  <project name="hardware_google_camera" path="hardware/google/camera" remote="synk" revision="b1c563cd2ba29d6538f0d3b588d637a1c594a5f0" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="hardware_broadcom_wlan" path="hardware/broadcom/wlan" remote="evo" revision="c7dffc643aea15a54bc902a3dd73583725f039b7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="broadcom_wlan,pdk"/>
+  <project name="hardware_google_camera" path="hardware/google/camera" remote="evo" revision="b1c563cd2ba29d6538f0d3b588d637a1c594a5f0" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="hardware_google_pixel" path="hardware/google/pixel" remote="synk" revision="f32b02140b248c094f234b1c4cf03753e10ecd9b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="generic_fs,pdk-desktop,pdk-gs-arm,pdk-gs-imgtec,pixel"/>
   <project name="hardware_interfaces" path="hardware/interfaces" remote="synk" revision="d8a358f49e2430bd0d95fb083c194a1b124a4da0" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
-  <project name="hardware_libhardware" path="hardware/libhardware" remote="synk" revision="ad40e28c906884e96db25c5c015a0db4cda525d4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="hardware_libhardware" path="hardware/libhardware" remote="evo" revision="ad40e28c906884e96db25c5c015a0db4cda525d4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="hardware_lineage_compat" path="hardware/lineage/compat" remote="synk" revision="aad6d5936a32aa40e0bbc36fb9b1401a41a4298d" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="hardware_lineage_wfd" path="hardware/lineage/wfd" remote="synk" revision="8a642fe31527a7c7ad8bca4c0356b0b1148cca76" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="hardware_nxp_nfc" path="hardware/nxp/nfc" remote="synk" revision="f83663c292fba76f01b9b67c63cffa8871d147f0" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="hardware_nxp_nfc" path="hardware/nxp/nfc" remote="evo" revision="f83663c292fba76f01b9b67c63cffa8871d147f0" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8450-6.6/audio/primary-hal" remote="synk" revision="ea3db624d46a28ec33d5326cf37667e30916d4dd" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom,waipio-6.6-vendor"/>
   <project name="hardware_qcom_display" path="hardware/qcom-caf/sm8150/display" remote="synk" revision="ea5bda652bab28325dc0a2abcdbcfe8e8178dce9" upstream="cnb-caf-sm8150" dest-branch="cnb-caf-sm8150" groups="qcom"/>
   <project name="hardware_qcom_display" path="hardware/qcom-caf/sm8450-6.6/display/hal" remote="synk" revision="f15bd0ca4cf1e6a9fcb4efdd1a80bf631cbdacc6" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom"/>
   <project name="hardware_qcom_thermal" path="hardware/qcom-caf/thermal" remote="synk" revision="27e93195945ceb786e1bcaf654bea1fb6f775c01" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="kaanapali-vendor,qcom"/>
-  <project name="hardware_st_nfc" path="hardware/st/nfc" remote="synk" revision="7fb7f291e7d1b94681477bc7e5a67a28461bcb64" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="hardware_st_nfc" path="hardware/st/nfc" remote="evo" revision="7fb7f291e7d1b94681477bc7e5a67a28461bcb64" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="kernel/prebuilts/6.1/arm64" remote="aosp" revision="358fbc8abcec4fe20e72e9e4cce049e5d2859810" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk" clone-depth="1"/>
   <project name="kernel/prebuilts/6.1/x86-64" path="kernel/prebuilts/6.1/x86_64" remote="aosp" revision="b7aa55f71f420e076bfef2d356a3516858cd7382" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk" clone-depth="1"/>
   <project name="kernel/prebuilts/6.12/arm64" remote="aosp" revision="2f9157ee30383c0296faadbc601121d4f8e53222" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk" clone-depth="1"/>
@@ -298,13 +300,13 @@
   <project name="lineage-sdk" remote="synk" revision="74654838fa7cf303d6172c8e48cc7476ad23fbe3" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="manifest" path="synkaeon/manifest" remote="synk" revision="ddb0ab11fe7761453fa6d0ced226f6e203ebf55f" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_BtHelper" path="packages/apps/BtHelper" remote="synk" revision="9acb894280868113a068b02036172aeb6b6c5e1c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="packages_apps_Car_Settings" path="packages/apps/Car/Settings" remote="synk" revision="8460f8cdf7ef34c0f281724e268f7fa0a19aa0a7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs"/>
-  <project name="packages_apps_Car_SystemUI" path="packages/apps/Car/SystemUI" remote="synk" revision="891de980ff41239fe72637cef5bac269ca5e3b99" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs"/>
-  <project name="packages_apps_CellBroadcastReceiver" path="packages/apps/CellBroadcastReceiver" remote="synk" revision="5601e9e1b863c8cc95d525eba361a03163981904" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
+  <project name="packages_apps_Car_Settings" path="packages/apps/Car/Settings" remote="evo" revision="8460f8cdf7ef34c0f281724e268f7fa0a19aa0a7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs"/>
+  <project name="packages_apps_Car_SystemUI" path="packages/apps/Car/SystemUI" remote="evo" revision="891de980ff41239fe72637cef5bac269ca5e3b99" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs"/>
+  <project name="packages_apps_CellBroadcastReceiver" path="packages/apps/CellBroadcastReceiver" remote="evo" revision="5601e9e1b863c8cc95d525eba361a03163981904" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_apps_ColumbusService" path="packages/apps/ColumbusService" remote="synk" revision="dc2ed5eb0100529bac23657108d5667997e13ada" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="packages_apps_Contacts" path="packages/apps/Contacts" remote="synk" revision="19cdc9727300d0e341dc2251f0f9d12781cf2927" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_apps_Contacts" path="packages/apps/Contacts" remote="evo" revision="19cdc9727300d0e341dc2251f0f9d12781cf2927" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
   <project name="packages_apps_DocumentsUI" path="packages/apps/DocumentsUI" remote="synk" revision="ffac1576a553b18809437fbbb8f9cf98cb4de962" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_apps_EmergencyInfo" path="packages/apps/EmergencyInfo" remote="synk" revision="aaa7e65fa5d9a7937f734e0c50757fddda63a059" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_apps_EmergencyInfo" path="packages/apps/EmergencyInfo" remote="evo" revision="aaa7e65fa5d9a7937f734e0c50757fddda63a059" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
   <project name="packages_apps_FaceUnlock" path="packages/apps/FaceUnlock" remote="synk" revision="1bc2305a48cf7106e9458fe2e977043f490b1d5c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_GameSpace" path="packages/apps/GameSpace" remote="synk" revision="ebed4141cb553b5182cf48a0b2cb02971a09cafb" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_LMOFreeform" path="packages/apps/LMOFreeform" remote="synk" revision="06995ba08ea442adc180a8147021678fe6054716" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
@@ -314,44 +316,44 @@
   <project name="packages_apps_OmniStyle" path="packages/apps/OmniStyle" remote="synk" revision="dc16dccebbde6f2d1c936b0b44923e5e859d0222" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_Sandbox" path="packages/apps/Sandbox" remote="synk" revision="ef084af71138d9396a035cd4fc27c722437e6d73" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_Settings" path="packages/apps/Settings" remote="synk" revision="efc6cb43b42d5adae2a6d205ac8cad07772b5b4f" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs,sysui-studio"/>
-  <project name="packages_apps_SettingsIntelligence" path="packages/apps/SettingsIntelligence" remote="synk" revision="2cd9e8504f297ca7fbb9b6892bcae329a8bb55e4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_apps_SettingsIntelligence" path="packages/apps/SettingsIntelligence" remote="evo" revision="2cd9e8504f297ca7fbb9b6892bcae329a8bb55e4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
   <project name="packages_apps_SetupWizard" path="packages/apps/SetupWizard" remote="synk" revision="2a2551ce889d0726487e91b99108df0630915d87" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_Stk" path="packages/apps/Stk" remote="synk" revision="c4b9b427faa9023ce64e26885b3879ce83d2b30c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="apps_stk,pdk-fs"/>
   <project name="packages_apps_SynkLab" path="packages/apps/SynkLab" remote="synk" revision="311eb81173b79fd846eee382371d5a20fef5e56f" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_SystemUIClocks" path="packages/apps/SystemUIClocks" remote="synk" revision="aa348429221288beb887db9076e2b41c324f41ef" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="packages_apps_Tag" path="packages/apps/Tag" remote="synk" revision="dd899f20815335bfd3382f9294476f0f153a8095" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
-  <project name="packages_apps_ThemePicker" path="packages/apps/ThemePicker" remote="synk" revision="c18f53ffdf5072713e63b9a192cab2baa8b7583b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs,sysui-studio"/>
+  <project name="packages_apps_Tag" path="packages/apps/Tag" remote="evo" revision="dd899f20815335bfd3382f9294476f0f153a8095" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_apps_ThemePicker" path="packages/apps/ThemePicker" remote="evo" revision="c18f53ffdf5072713e63b9a192cab2baa8b7583b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs,sysui-studio"/>
   <project name="packages_apps_ThemeStore" path="packages/apps/ThemeStore" remote="synk" revision="5fc69d6414a25f7b1b67dae731ae5150be9c544b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_TvSettings" path="packages/apps/TvSettings" remote="synk" revision="fbec40784ca0365b020bd30979b7adea43287065" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs"/>
-  <project name="packages_apps_TvSystemUI" path="packages/apps/TvSystemUI" remote="synk" revision="6d868b85ca6bce85866c03dafde19810c4a2dd89" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_apps_TvSystemUI" path="packages/apps/TvSystemUI" remote="evo" revision="6d868b85ca6bce85866c03dafde19810c4a2dd89" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
   <project name="packages_apps_Updater" path="packages/apps/Updater" remote="synk" revision="ed2596d4bdf68fbdaccc11e3df45db32e8f26453" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_WallpaperPicker2" path="packages/apps/WallpaperPicker2" remote="synk" revision="1c2627df87d71c0381eaa3f794c24b521f47d61c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs,sysui-studio"/>
-  <project name="packages_inputmethods_LatinIME" path="packages/inputmethods/LatinIME" remote="synk" revision="0633fecd153aefe40764c1331e1c7622cab87f90" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_inputmethods_LatinIME" path="packages/inputmethods/LatinIME" remote="evo" revision="0633fecd153aefe40764c1331e1c7622cab87f90" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
   <project name="packages_modules_Bluetooth" path="packages/modules/Bluetooth" remote="synk" revision="cf8f0cfcd5d7420f1dc12dff72ed9e75d2b88565" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="packages_modules_Connectivity" path="packages/modules/Connectivity" remote="synk" revision="0b043733f22d968b9dfadb0f60929e1b66052a43" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_modules_ImsMedia" path="packages/modules/ImsMedia" remote="synk" revision="03084ab4bab3276a3e416b53a210216b230157d6" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="packages_modules_ImsStack" path="packages/modules/ImsStack" remote="synk" revision="6e4f6f446905e9743841277a1676b36a146ad7f5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="packages_modules_ImsMedia" path="packages/modules/ImsMedia" remote="evo" revision="03084ab4bab3276a3e416b53a210216b230157d6" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="packages_modules_ImsStack" path="packages/modules/ImsStack" remote="evo" revision="6e4f6f446905e9743841277a1676b36a146ad7f5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="packages_modules_Nfc" path="packages/modules/Nfc" remote="synk" revision="d6fb201eb2ef4b27dbf26f53feb82e233bd0c13a" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_modules_Permission" path="packages/modules/Permission" remote="synk" revision="694575be655c0db784d31d3ad80970f51eb3d825" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_modules_Wifi" path="packages/modules/Wifi" remote="synk" revision="be46d7b2caba98acc179e2d394a46223faef12ce" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
-  <project name="packages_modules_adb" path="packages/modules/adb" remote="synk" revision="a0e4781d5b3dc066bf7fc20dd56e7d14a5f0d917" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="packages_modules_adb" path="packages/modules/adb" remote="evo" revision="a0e4781d5b3dc066bf7fc20dd56e7d14a5f0d917" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="packages_modules_common" path="packages/modules/common" remote="synk" revision="69fde63cc77b7c3b4ebf71e0d4417bee7288942d" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_providers_BlockedNumberProvider" path="packages/providers/BlockedNumberProvider" remote="synk" revision="90336f2e44d99ef5f0f089cc999b46163c5f225e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
-  <project name="packages_providers_CalendarProvider" path="packages/providers/CalendarProvider" remote="synk" revision="7d61ee46b65cfb1ac421598cb1f7e9b087c87559" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_providers_CallLogProvider" path="packages/providers/CallLogProvider" remote="synk" revision="6602da180482867f30ad84e1087b0a080a297f6e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
-  <project name="packages_providers_ContactsProvider" path="packages/providers/ContactsProvider" remote="synk" revision="d6a1d319d89c0dbb1921a90ae8bcb9cf51b0a8a7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_providers_DownloadProvider" path="packages/providers/DownloadProvider" remote="synk" revision="45e69f29fc35f9999665f90465682fdd4ab9ecca" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
+  <project name="packages_providers_BlockedNumberProvider" path="packages/providers/BlockedNumberProvider" remote="evo" revision="90336f2e44d99ef5f0f089cc999b46163c5f225e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_providers_CalendarProvider" path="packages/providers/CalendarProvider" remote="evo" revision="7d61ee46b65cfb1ac421598cb1f7e9b087c87559" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
+  <project name="packages_providers_CallLogProvider" path="packages/providers/CallLogProvider" remote="evo" revision="6602da180482867f30ad84e1087b0a080a297f6e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_providers_ContactsProvider" path="packages/providers/ContactsProvider" remote="evo" revision="d6a1d319d89c0dbb1921a90ae8bcb9cf51b0a8a7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
+  <project name="packages_providers_DownloadProvider" path="packages/providers/DownloadProvider" remote="evo" revision="45e69f29fc35f9999665f90465682fdd4ab9ecca" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_providers_MediaProvider" path="packages/providers/MediaProvider" remote="synk" revision="e5714b1c53e845f64081454b589357556c0eba3e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_providers_TelephonyProvider" path="packages/providers/TelephonyProvider" remote="synk" revision="3885481093fde821b2fb17731ef80bf4ba704fce" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_resources_apps" path="packages/resources/apps" remote="synk" revision="c180d729016ddfca19bbf58d1d866c6eb5535fc5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="packages_screensavers_PhotoTable" path="packages/screensavers/PhotoTable" remote="synk" revision="0ec20b445c3fd53fb3c31331b7a4bb9f8e09eff7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
-  <project name="packages_services_Car" path="packages/services/Car" remote="synk" revision="d720c904518709ae76cba9faf520572b6f725062" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_services_DeviceAsWebcam" path="packages/services/DeviceAsWebcam" remote="synk" revision="ffd3a481bed2bc266106aa5382d04786dabb4ac3" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_services_Mms" path="packages/services/Mms" remote="synk" revision="120095a25bee772769f3de5f1b948363b87b90a1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
+  <project name="packages_screensavers_PhotoTable" path="packages/screensavers/PhotoTable" remote="evo" revision="0ec20b445c3fd53fb3c31331b7a4bb9f8e09eff7" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_services_Car" path="packages/services/Car" remote="evo" revision="d720c904518709ae76cba9faf520572b6f725062" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
+  <project name="packages_services_DeviceAsWebcam" path="packages/services/DeviceAsWebcam" remote="evo" revision="ffd3a481bed2bc266106aa5382d04786dabb4ac3" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
+  <project name="packages_services_Mms" path="packages/services/Mms" remote="evo" revision="120095a25bee772769f3de5f1b948363b87b90a1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_services_OmniJaws" path="packages/services/OmniJaws" remote="synk" revision="ee1c1426e022a2d6eb8372490d67b71b8f248b4b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_services_Telecomm" path="packages/services/Telecomm" remote="synk" revision="f40ee001ff6e924332c0f858c39c8e29150c01d5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_services_Telephony" path="packages/services/Telephony" remote="synk" revision="7efaf3bcc29331230e25988056ce0f2d43a22447" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_wallpapers_LivePicker" path="packages/wallpapers/LivePicker" remote="synk" revision="96b6b073a296ce6910ec50390d7d14a35a4dc1cf" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
+  <project name="packages_wallpapers_LivePicker" path="packages/wallpapers/LivePicker" remote="evo" revision="96b6b073a296ce6910ec50390d7d14a35a4dc1cf" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
   <project name="platform/bootable/libbootloader" path="bootable/libbootloader" remote="aosp" revision="757ee15b5c50d547e9ade747ac36c9bd94deea84" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,vts"/>
   <project name="platform/bootable/prebuilts" path="bootable/prebuilts" remote="aosp" revision="3ac09d93084fd4bb01da6311f2a664ec8cc9d1f5" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,vts"/>
   <project name="platform/build/pesto" path="build/pesto" remote="aosp" revision="d853447257086aec2c8ade7056ec69e4ac706e14" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk"/>
@@ -1236,15 +1238,15 @@
   <project name="platform/tools/tradefederation/prebuilts" path="tools/tradefederation/prebuilts" remote="aosp" revision="8d939d4faf4f1daca012b80b8b55b6172f635add" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,tradefed" clone-depth="1"/>
   <project name="platform/tools/treble" path="tools/treble" remote="aosp" revision="ba8c764a532e1d046053f8332c810dbaaaad47d2" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,tools"/>
   <project name="platform/tools/trebuchet" path="tools/trebuchet" remote="aosp" revision="1f24c97f1189598850b3aee42f503ca2258b61fa" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="cts,pdk,pdk-cw-fs,pdk-fs,tools"/>
-  <project name="system_bpf" path="system/bpf" remote="synk" revision="af4b4189273e910f05bea4dd7b3d61bd4b8d6ba1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="system_ca-certificates" path="system/ca-certificates" remote="synk" revision="72edd2754037b1be8c9b736d251df2b6c4339dee" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="system_chre" path="system/chre" remote="synk" revision="2a78b9d90ab88ea487d8a1148748bf11fc49060a" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="system_bpf" path="system/bpf" remote="evo" revision="af4b4189273e910f05bea4dd7b3d61bd4b8d6ba1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="system_ca-certificates" path="system/ca-certificates" remote="evo" revision="72edd2754037b1be8c9b736d251df2b6c4339dee" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="system_chre" path="system/chre" remote="evo" revision="2a78b9d90ab88ea487d8a1148748bf11fc49060a" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_core" path="system/core" remote="synk" revision="6dec6f4e19ecdf1b0e5c958bf4f29ca3e95dd71f" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="system_extras" path="system/extras" remote="synk" revision="3fe2e2e695aea06f3db1f1e9a1aaef5d724b3acd" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="system_extras" path="system/extras" remote="evo" revision="3fe2e2e695aea06f3db1f1e9a1aaef5d724b3acd" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_fs_fs_mgr" path="system/fs/fs_mgr" remote="synk" revision="5ee3eaade27d89ab8a8433241923cf5168533af4" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_libhwbinder" path="system/libhwbinder" remote="synk" revision="b5b41247d228e84208f518ebec6bdcd38954923e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="system_libziparchive" path="system/libziparchive" remote="synk" revision="4403db0887778df9254c75f335499c9fa7bbf300" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="system_logging" path="system/logging" remote="synk" revision="5ba17d8a8deb97a193ed94f1604340863b46e3f2" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="system_libziparchive" path="system/libziparchive" remote="evo" revision="4403db0887778df9254c75f335499c9fa7bbf300" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="system_logging" path="system/logging" remote="evo" revision="5ba17d8a8deb97a193ed94f1604340863b46e3f2" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_media" path="system/media" remote="synk" revision="439304b2c059d345679cacf5d66b00fb4e8fa5ce" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_memory_libdmabufheap" path="system/memory/libdmabufheap" remote="synk" revision="9ff2ceeeb600cb44f88e2f6a8b710df181a97620" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_memory_libmeminfo" path="system/memory/libmeminfo" remote="synk" revision="fa7d5dd87102bfd08016655146dbaf5ef58d860e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
@@ -1253,7 +1255,7 @@
   <project name="system_sepolicy" path="system/sepolicy" remote="synk" revision="46f93ed41c9f9971127395f5065e2c78a629badf" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_update_engine" path="system/update_engine" remote="synk" revision="4ec56ab834356c6a1b79bf7d9713e8f35bdeb65a" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_vold" path="system/vold" remote="synk" revision="34a05e6c421ca2de80feab1c6965c00a7d616687" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
-  <project name="system_zygote" path="system/zygote" remote="synk" revision="bd5994fa1a7780687e069e7d431a70a37898205c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="system_zygote" path="system/zygote" remote="evo" revision="bd5994fa1a7780687e069e7d431a70a37898205c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="toolchain/pgo-profiles" remote="aosp" revision="b294c6d761df28456385a30e730c6248266e2122" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk" clone-depth="1"/>
   <project name="tools/platform-compat" remote="aosp" revision="17fde053f72b1c8179dd35b6fc4feaf864dfae05" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,pdk-cw-fs,pdk-fs"/>
   <project name="trusty/app/authmgr" path="trusty/user/app/authmgr" remote="aosp" revision="662dccf0e6c59c5f6cadffdeec5048ae229b22d2" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,trusty"/>
@@ -1297,7 +1299,7 @@
   <project name="vendor_packages_SystemUIGoogle" path="vendor/unbundled_google/packages/SystemUIGoogle" remote="synk" revision="3f8ce914ebb1ea2f87c050572ebe01cd2c5bcf4a" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="vendor_pixel-style" path="vendor/pixel-style" remote="synk" revision="75f5a7bd0f4bee4219f5cfc9741a4c24f1e1f6cb" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8450-6.6/audio/pal" remote="synk" revision="368eb6aaec90ca4315c5c3b958db78c492691be5" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom,waipio-6.6-vendor"/>
-  <project name="vendor_qcom_opensource_data-ipa-cfg-mgr" path="hardware/qcom-caf/sm8450-6.6/data-ipa-cfg-mgr" remote="synk" revision="f9980b6fd27158c1ca9e701e011b8ae38acc126a" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom,waipio-6.6-vendor"/>
+  <project name="vendor_qcom_opensource_data-ipa-cfg-mgr" path="hardware/qcom-caf/sm8450-6.6/data-ipa-cfg-mgr" remote="evo" revision="f9980b6fd27158c1ca9e701e011b8ae38acc126a" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom,waipio-6.6-vendor"/>
   <project name="vendor_qcom_opensource_display-core" path="hardware/qcom-caf/sm8450-6.6/display/core" remote="synk" revision="7738907047571d33cd8a4a222672826e7e654930" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom"/>
   <project name="vendor_qcom_opensource_vibrator" path="vendor/qcom/opensource/vibrator" remote="synk" revision="f643a73f674a7c91d8bd7a7cb16f8f4611d876c6" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="kaanapali-vendor,qcom"/>
   <project name="vendor_synkaeon" path="vendor/lineage" remote="synk" revision="07c1b7fc55b514059f0c1281fcd39741872b0386" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>

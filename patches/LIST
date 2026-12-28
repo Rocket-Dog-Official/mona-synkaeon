@@ -1,3 +1,4 @@
+bionic bionic.patch 9165f2452b3b07c8559ebb00b65839d89f3cbd61
 build/make build_make.patch 9ceb841513c98e4d0fd509fcc32951efa359f844
 device/motorola/mona device_motorola_mona.patch b41432100a054e1e47cb05e874e5154faa1c47ac
 device/motorola/sm6475-common device_motorola_sm6475-common.patch a0fe3968b045102f9892c27e5ecc611972eab49f

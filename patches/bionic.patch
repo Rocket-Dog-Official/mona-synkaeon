@@ -1,0 +1,51 @@
+diff --git a/libc/SYSCALLS.TXT b/libc/SYSCALLS.TXT
+index 28d16e3fe..08e7c2fd2 100644
+--- a/libc/SYSCALLS.TXT
++++ b/libc/SYSCALLS.TXT
+@@ -72,6 +72,7 @@ kill(pid_t, int) all
+ tgkill(pid_t tgid, pid_t tid, int sig) all
+ 
+ __brk:brk(void*) all
++__execve:execve(const char*, char* const*, char* const*)  all
+ __execveat:execveat(int, const char*, char* const*, char* const*, int)  all
+ __ptrace:ptrace(int request, int pid, void* addr, void* data) all
+ 
+diff --git a/libc/bionic/exec.cpp b/libc/bionic/exec.cpp
+index 73b39e6ee..2de83625c 100644
+--- a/libc/bionic/exec.cpp
++++ b/libc/bionic/exec.cpp
+@@ -44,13 +44,11 @@
+ 
+ extern "C" char** environ;
+ 
+-extern "C" int __execveat(int, const char*, char* const*, char* const*, int);
++extern "C" int __execve(const char*, char* const*, char* const*);
+ 
+-int execve(const char* path, char* const* argv, char* const* envp) {
+-  return execveat(AT_FDCWD, path, argv, envp, 0);
+-}
++extern "C" int __execveat(int, const char*, char* const*, char* const*, int);
+ 
+-int execveat(int dir_fd, const char* path, char* const* argv, char* const* envp, int flags) {
++static void ignore_reserved_signals_for_exec() {
+   // Ensure that we aren't killed before we get around to installing the
+   // real signal handlers later: execve(2) does not change the disposition of
+   // ignored signals, but will reset signal handlers to the signal's default
+@@ -58,6 +56,17 @@ int execveat(int dir_fd, const char* path, char* const* argv, char* const* envp,
+   // process.
+   signal(BIONIC_SIGNAL_PROFILER, SIG_IGN);
+   signal(BIONIC_SIGNAL_ART_PROFILER, SIG_IGN);
++}
++
++int execve(const char* path, char* const* argv, char* const* envp) {
++  // Do not implement this with execveat(2): the seccomp policies of older
++  // vendor images only allow execve(2), and kill the process otherwise.
++  ignore_reserved_signals_for_exec();
++  return __execve(path, argv, envp);
++}
++
++int execveat(int dir_fd, const char* path, char* const* argv, char* const* envp, int flags) {
++  ignore_reserved_signals_for_exec();
+   return __execveat(dir_fd, path, argv, envp, flags);
+ }
+ 

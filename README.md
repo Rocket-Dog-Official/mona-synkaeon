@@ -15,6 +15,7 @@ version of every project it was saved from.
 | `tree/` | Folders that are only ours, in their place in the source |
 | `local_manifests/mona.xml` | The extra projects to sync for mona |
 | `left-out.sha256` | Checksums of the files that are not here |
+| [`CREDITS.md`](CREDITS.md) | Every source, author and license the ROM is built from |
 | `save.sh` | Refreshes this folder from the source |
 | `restore.sh` | Puts the work back into a source folder |
 

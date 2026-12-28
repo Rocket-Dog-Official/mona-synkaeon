@@ -7,7 +7,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$SRC/build/envsetup.sh" ] || { echo "Not a Synkaeon source folder: $SRC"; exit 1; }
 
 # Projects that belong to Synkaeon or LineageOS: saved as patches.
-PROJECTS="build/make device/motorola/mona device/motorola/sm6475-common
+PROJECTS="bionic build/make device/motorola/mona device/motorola/sm6475-common
 frameworks/base hardware/motorola packages/apps/Settings packages/modules/Connectivity system/core
 vendor/unbundled_google/packages/SettingsGoogle
 vendor/unbundled_google/packages/SystemUIGoogle"
