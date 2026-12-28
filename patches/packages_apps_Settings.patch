@@ -1,3 +1,20 @@
+diff --git a/res/drawable/build_maintainer_avatar.xml b/res/drawable/build_maintainer_avatar.xml
+new file mode 100644
+index 00000000000..0b4df2a040f
+--- /dev/null
++++ b/res/drawable/build_maintainer_avatar.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- Picture shown with build_maintainer_summary on the Model page. Empty by default, so the
++     initial underneath stays visible. Devices replace it with an overlay. -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@android:color/transparent" />
++</shape>
 diff --git a/res/values/synkaeon_arrays.xml b/res/values/synkaeon_arrays.xml
 index 15c7cda2cf3..79cc3e9804f 100644
 --- a/res/values/synkaeon_arrays.xml
@@ -373,6 +390,30 @@ index a048a161111..31f28743994 100644
          preference.isCopyingEnabled = true
      }
  
+diff --git a/src/com/android/settings/deviceinfo/hardwareinfo/ModelPageController.java b/src/com/android/settings/deviceinfo/hardwareinfo/ModelPageController.java
+index 46841f8babd..ffd2a0c63be 100644
+--- a/src/com/android/settings/deviceinfo/hardwareinfo/ModelPageController.java
++++ b/src/com/android/settings/deviceinfo/hardwareinfo/ModelPageController.java
+@@ -94,8 +94,9 @@ import static com.android.settings.deviceinfo.hardwareinfo.ModelPageMotion.SLOW_
+  *           maintainer → name, currently_maintained → badge, paypal → link.
+  *           Tapping the card opens the GitHub profile; the Support button
+  *           opens the donate URL (hidden when none is set).
+- *        b) build_maintainer_summary overlay (unofficial builds): name and
+- *           Support button only, no badge, no avatar, card not clickable
++ *        b) build_maintainer_summary overlay (unofficial builds): name,
++ *           build_maintainer_avatar and Support button only, no badge,
++ *           card not clickable
+  *   3. OEM + specs card — OEM name from OTA JSON falling back to
+  *                         ro.product.manufacturer.
+  *
+@@ -1246,6 +1247,7 @@ public class ModelPageController extends BasePreferenceController {
+             }
+         } else {
+             if (badgeView != null) badgeView.setVisibility(View.GONE);
++            if (avatarView != null) avatarView.setImageResource(R.drawable.build_maintainer_avatar);
+             final String donateUrl = UrlUtils.sanitizeUrl(overlayDonateUrl);
+             setupMaintainerActions(card, support, null, donateUrl);
+         }
 diff --git a/src/com/android/settings/homepage/TopLevelSettings.java b/src/com/android/settings/homepage/TopLevelSettings.java
 index 8713d6d02ce..b457651fb4f 100644
 --- a/src/com/android/settings/homepage/TopLevelSettings.java

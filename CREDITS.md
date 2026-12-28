@@ -183,7 +183,7 @@ help of Claude Code, December 2026. Each patch shows exactly what was changed, a
 | [device/motorola/sm6475-common](patches/device_motorola_sm6475-common.patch) | Leave this folder out of the build |
 | [frameworks/base](patches/frameworks_base.patch) | Pen support, fingerprint brightness, flashlight time limit and pocket check, Back gesture |
 | [hardware/motorola](patches/hardware_motorola.patch) | Vibration pattern for the flashlight gesture |
-| [packages/apps/Settings](patches/packages_apps_Settings.patch) | RAM Boost menu, Android version screen, fingerprint setup, pen entry |
+| [packages/apps/Settings](patches/packages_apps_Settings.patch) | RAM Boost menu, Android version screen, fingerprint setup, pen entry, maintainer picture |
 | [packages/modules/Connectivity](patches/packages_modules_Connectivity.patch) | Do not crash when Motorola's data service unregisters twice |
 | [system/core](patches/system_core.patch) | USB IDs for Android Auto and other accessories |
 | [SettingsGoogle](patches/vendor_unbundled_google_packages_SettingsGoogle.patch) | Fingerprint setup layout and RAM Boost menu |
@@ -204,6 +204,10 @@ Android, Google Play and Pixel are trademarks of Google LLC. Motorola and moto g
 are trademarks of Motorola Trademark Holdings, LLC. This is a private project. It
 is not made, supported or approved by Google, Motorola, LineageOS, Evolution X or
 Synkaeon.
+
+The maintainer picture (`build_maintainer_avatar.png`, inside the device/motorola/mona
+patch) was provided by Rocket-Dog-Official. It is not covered by any license on this
+page either.
 
 ## Tools
 
