@@ -796,10 +796,10 @@ index 928f035..22d3032 100644
 +    hardware/motorola
 diff --git a/flash/common.sh b/flash/common.sh
 new file mode 100644
-index 0000000..db0ddbf
+index 0000000..9a35dbb
 --- /dev/null
 +++ b/flash/common.sh
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,128 @@
 +# Shared by flash-rom.sh, update-rom.sh and restore-stock.sh.
 +set -euo pipefail
 +
@@ -870,7 +870,8 @@ index 0000000..db0ddbf
 +}
 +
 +# check_phone a|any: read-only checks. Nothing is written before these pass.
-+# 'any' also accepts slot b, if a ROM has already started from it.
++# 'any', the default, also accepts slot b, if a ROM has already started from it. The
++# restore scripts in mona-backup call this without a word.
 +check_phone() {
 +    command -v "$FASTBOOT" >/dev/null || die "fastboot not found"
 +    local count list
@@ -898,7 +899,7 @@ index 0000000..db0ddbf
 +    SLOT="$(getvar current-slot)"
 +    SLOT="${SLOT#_}"
 +    echo "Active slot: $SLOT"
-+    case "$1:$SLOT" in
++    case "${1:-any}:$SLOT" in
 +        *:a) ;;
 +        any:b)
 +            # Stock firmware only fills slot a. A ROM that has started from slot b
