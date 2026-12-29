@@ -80,7 +80,7 @@ index 86cf858b1d9c..c594c0d019cf 100644
      fun flashlightIsOn_triggered_iconIsOffAndInactive() = runTest {
          // given
 diff --git a/packages/SystemUI/res/values/lineage_config.xml b/packages/SystemUI/res/values/lineage_config.xml
-index 6a9c6760e7b7..d6122eaea6e4 100644
+index 55d7c0965f36..ade0076ffc76 100644
 --- a/packages/SystemUI/res/values/lineage_config.xml
 +++ b/packages/SystemUI/res/values/lineage_config.xml
 @@ -60,6 +60,17 @@
@@ -782,7 +782,7 @@ index bde77f6b7dc1..8a9c33ab03ed 100644
              mTorchEnabled = false;
              cancelTorchOff();
 diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
-index 56d06f4edd06..e262c2d03706 100644
+index 8cfa88ecf855..87db6af475d0 100644
 --- a/services/core/java/com/android/server/wm/WindowManagerService.java
 +++ b/services/core/java/com/android/server/wm/WindowManagerService.java
 @@ -2500,7 +2500,22 @@ public class WindowManagerService extends IWindowManager.Stub

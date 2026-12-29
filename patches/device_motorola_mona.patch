@@ -1653,7 +1653,7 @@ index 0000000..bb37886
 +             android:isStatic="true"
 +             android:priority="600" />
 +</manifest>
-diff --git a/resource-overlay/stage1/Settings/res/drawable-xxhdpi/build_maintainer_avatar.png b/resource-overlay/stage1/Settings/res/drawable-xxhdpi/build_maintainer_avatar.png
+diff --git a/resource-overlay/stage1/Settings/res/drawable-nodpi/build_maintainer_image.png b/resource-overlay/stage1/Settings/res/drawable-nodpi/build_maintainer_image.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..b1b3247f8978731493d87088edad544ea0742176
 GIT binary patch
@@ -2492,18 +2492,19 @@ HcmV?d00001
 
 diff --git a/resource-overlay/stage1/Settings/res/values/config.xml b/resource-overlay/stage1/Settings/res/values/config.xml
 new file mode 100644
-index 0000000..3ad7104
+index 0000000..cba89ac
 --- /dev/null
 +++ b/resource-overlay/stage1/Settings/res/values/config.xml
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,15 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: The LineageOS Project
 +     SPDX-License-Identifier: Apache-2.0
 +-->
 +<resources>
-+    <!-- Shown on the Android version and Model pages. The picture next to it on the Model page
-+         is drawable-xxhdpi/build_maintainer_avatar.png (square, 160 x 160). -->
++    <!-- Shown on the Android version page with drawable-nodpi/build_maintainer_image.png. The
++         Model page reads Synkaeon's devices/mona.json instead, and uses these two only when
++         that is missing. -->
 +    <string name="build_maintainer_summary" translatable="false">Rocket Dog</string>
 +    <!-- Opened by the Support button on the Model page. -->
 +    <string name="build_maintainer_donate_url" translatable="false">https://t.me/rocketdotdog</string>

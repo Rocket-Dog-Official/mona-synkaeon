@@ -96,12 +96,11 @@
   </project>
   <project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/msm8953/audio" revision="f9ff4f29d8f330a8a97c4d3b49de5d9f37ebcb8a" upstream="lineage-24.0-caf-msm8953" dest-branch="lineage-24.0-caf-msm8953" groups="msm8953,qcom"/>
   <project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sdm660/audio" revision="f79ab9e5e2447f871d3fd8c307c878fa802fd6f1" upstream="lineage-24.0-caf-sdm660" dest-branch="lineage-24.0-caf-sdm660" groups="qcom,sdm660"/>
-  <project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sm8150/audio" revision="3ac0f60c063abd720724c6ee2734eed8c0910faa" upstream="lineage-24.0-caf-sm8150" dest-branch="lineage-24.0-caf-sm8150" groups="msmnile,qcom"/>
-  <project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sm8250/audio" revision="851202ac2403f83dac49857be1f9f4cefe391e32" upstream="lineage-24.0-caf-sm8250" dest-branch="lineage-24.0-caf-sm8250" groups="kona,qcom"/>
-  <project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sm8350/audio" revision="9596e4bcde851fdff2e312c69a13ac06645c6681" upstream="lineage-24.0-caf-sm8350" dest-branch="lineage-24.0-caf-sm8350" groups="lahaina,qcom"/>
-  <project name="LineageOS/android_hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8450/audio/primary-hal" revision="25c64ed45218ef124659047b441167051cb0cf5c" upstream="lineage-24.0-caf-sm8450" dest-branch="lineage-24.0-caf-sm8450" groups="qcom,waipio-vendor"/>
+  <project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sm8250/audio" revision="3168e840a101cc1c829ea7e048e5f7fdb634ec51" upstream="refs/changes/93/518493/1" dest-branch="refs/changes/93/518493/1" groups="kona,qcom"/>
+  <project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sm8350/audio" revision="1cbea514d7002bb07a432f47764e888b7e551a2e" upstream="refs/changes/43/524843/1" dest-branch="refs/changes/43/524843/1" groups="lahaina,qcom"/>
+  <project name="LineageOS/android_hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8450/audio/primary-hal" revision="a04ab96cfdaaa1a6691fe8f8c7288381bdd09413" upstream="refs/changes/03/524703/1" dest-branch="refs/changes/03/524703/1" groups="qcom,waipio-vendor"/>
   <project name="LineageOS/android_hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8550/audio/primary-hal" revision="a674b233f85bb00f48705a72cf2c0f5a43dad045" upstream="lineage-24.0-caf-sm8550" dest-branch="lineage-24.0-caf-sm8550" groups="kailua-audio,qcom"/>
-  <project name="LineageOS/android_hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8650/audio/primary-hal" revision="d09e82ffa6318aeab074e3a1b0a58d1a9ab115bb" upstream="lineage-24.0-caf-sm8650" dest-branch="lineage-24.0-caf-sm8650" groups="lanai-audio,qcom"/>
+  <project name="LineageOS/android_hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8650/audio/primary-hal" revision="0fa274b80b054e9710198bb7c6c55627d14a2f56" upstream="refs/changes/94/524694/1" dest-branch="refs/changes/94/524694/1" groups="lanai-audio,qcom"/>
   <project name="LineageOS/android_hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8750/audio/primary-hal" revision="aeb31fa4a7ea46fc3428729d22502bf91685c285" upstream="lineage-24.0-caf-sm8750" dest-branch="lineage-24.0-caf-sm8750" groups="pakala-audio,qcom"/>
   <project name="LineageOS/android_hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8850/audio/primary-hal" revision="e54a0311574861453fc4efa009142343536c617e" upstream="lineage-24.0-caf-sm8850" dest-branch="lineage-24.0-caf-sm8850" groups="kaanapali-audio,qcom"/>
   <project name="LineageOS/android_hardware_qcom_bootctrl" path="hardware/qcom-caf/bootctrl" revision="25092672e644459db328b43fd1c7c57cbff65c91" upstream="lineage-24.0-caf" dest-branch="lineage-24.0-caf" groups="kaanapali-vendor,qcom"/>
@@ -109,9 +108,9 @@
   <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sdm660/display" revision="0ce1694ece44c596362d97c8f375fa7a861b7865" upstream="lineage-24.0-caf-sdm660" dest-branch="lineage-24.0-caf-sdm660" groups="qcom"/>
   <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8250/display" revision="1062b67b900ef1dd11d4cdabd442dc9bb38d2f38" upstream="lineage-24.0-caf-sm8250" dest-branch="lineage-24.0-caf-sm8250" groups="qcom"/>
   <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8350/display" revision="e9bbe9a980d408af36b52f2abaae7c35647b7425" upstream="lineage-24.0-caf-sm8350" dest-branch="lineage-24.0-caf-sm8350" groups="qcom"/>
-  <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8450/display" revision="7739fa5002a4d8abc6a56f127a997e557a71b17e" upstream="lineage-24.0-caf-sm8450" dest-branch="lineage-24.0-caf-sm8450" groups="qcom"/>
+  <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8450/display" revision="95c7443d4e8272b83e8d8ad280a8b7711644394b" upstream="refs/changes/01/524701/1" dest-branch="refs/changes/01/524701/1" groups="qcom"/>
   <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8550/display" revision="00fa8d98fb9383e3ebbd399af721c0d0698b444d" upstream="lineage-24.0-caf-sm8550" dest-branch="lineage-24.0-caf-sm8550" groups="qcom"/>
-  <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8650/display" revision="f6f7c323daa307675ff086048d2e5dcb4198c237" upstream="lineage-24.0-caf-sm8650" dest-branch="lineage-24.0-caf-sm8650" groups="qcom"/>
+  <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8650/display" revision="564f961baae51476e931a9dd2c7dc5eb8e29fe20" upstream="refs/changes/85/524685/1" dest-branch="refs/changes/85/524685/1" groups="qcom"/>
   <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8750/display/hal" revision="d25bacb3eeef27893673c7cbdb3dfacf2ad9949a" upstream="lineage-24.0-caf-sm8750" dest-branch="lineage-24.0-caf-sm8750" groups="qcom"/>
   <project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8850/display/hal" revision="511d5ca4731479f58c398150ff7f4a59615759f8" upstream="lineage-24.0-caf-sm8850" dest-branch="lineage-24.0-caf-sm8850" groups="qcom"/>
   <project name="LineageOS/android_hardware_qcom_media" path="hardware/qcom-caf/msm8953/media" revision="9861d78316d1933b3d0a20cf9139a3a23aa88fd7" upstream="lineage-24.0-caf-msm8953" dest-branch="lineage-24.0-caf-msm8953" groups="msm8953,qcom"/>
@@ -189,7 +188,7 @@
   <project name="LineageOS/android_system_memory_libion" path="system/memory/libion" revision="abd899da1a42064c66067bc84f427bf27edd81f9" upstream="refs/heads/lineage-24.2" dest-branch="refs/heads/lineage-24.2" groups="pdk"/>
   <project name="LineageOS/android_system_timezone" path="system/timezone" revision="142f86ab551d4a22b6be840e8140a8c1697b41dc" upstream="refs/heads/lineage-24.2" dest-branch="refs/heads/lineage-24.2" groups="pdk"/>
   <project name="LineageOS/android_system_zygote" path="system/zygote" revision="bd5994fa1a7780687e069e7d431a70a37898205c" upstream="refs/heads/lineage-24.2" dest-branch="refs/heads/lineage-24.2" groups="pdk"/>
-  <project name="LineageOS/android_tools_extract-utils" path="tools/extract-utils" revision="cb1891793d55bc15f1b5b0ee9a2490c819f60d0f" upstream="lineage-24.0" dest-branch="lineage-24.0"/>
+  <project name="LineageOS/android_tools_extract-utils" path="tools/extract-utils" revision="0bfd527e1bde2a34613eb46b9888e1cc34e3e246" upstream="lineage-24.0" dest-branch="lineage-24.0"/>
   <project name="LineageOS/android_vendor_apn" path="vendor/apn" revision="16739dfd610941024ae38495315cecd4f8e88a54" upstream="main" dest-branch="main"/>
   <project name="LineageOS/android_vendor_codeaurora_telephony" path="vendor/codeaurora/telephony" revision="d7cc05840b4ff02790742a8e71196479a2bdf671" upstream="lineage-24.0" dest-branch="lineage-24.0" groups="qcom,qssi"/>
   <project name="LineageOS/android_vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8450/audio/agm" revision="f8ca52ac188086dc97081903855b0136c9a5f73a" upstream="lineage-24.0-caf-sm8450" dest-branch="lineage-24.0-caf-sm8450" groups="qcom,waipio-vendor"/>
@@ -198,9 +197,9 @@
   <project name="LineageOS/android_vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8650/audio/agm" revision="01d9d5238f98bcb764a77396218863ee02cf3eed" upstream="lineage-24.0-caf-sm8650" dest-branch="lineage-24.0-caf-sm8650" groups="lanai-audio,qcom"/>
   <project name="LineageOS/android_vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8750/audio/agm" revision="c0667b484cabf95934d86b4601d4ff4be804066d" upstream="lineage-24.0-caf-sm8750" dest-branch="lineage-24.0-caf-sm8750" groups="pakala-audio,qcom"/>
   <project name="LineageOS/android_vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8850/audio/agm" revision="25944855ca06645359846d78fbb690d259ac4b55" upstream="lineage-24.0-caf-sm8850" dest-branch="lineage-24.0-caf-sm8850" groups="kaanapali-audio,qcom"/>
-  <project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8450/audio/pal" revision="2b80768e69510139ecd3cbb69b61c7414e3cc0ff" upstream="lineage-24.0-caf-sm8450" dest-branch="lineage-24.0-caf-sm8450" groups="qcom,waipio-vendor"/>
-  <project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8550/audio/pal" revision="c208a1b47cb1c4a89af5374d71a69bef4628e767" upstream="lineage-24.0-caf-sm8550" dest-branch="lineage-24.0-caf-sm8550" groups="kailua-audio,qcom"/>
-  <project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8650/audio/pal" revision="f0d9dc17d101bc2fe6d3ac1f4d1b69e0e14faf75" upstream="lineage-24.0-caf-sm8650" dest-branch="lineage-24.0-caf-sm8650" groups="lanai-audio,qcom"/>
+  <project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8450/audio/pal" revision="5272311d633f36deee7dbb2760826e8743c94e5a" upstream="refs/changes/05/524705/1" dest-branch="refs/changes/05/524705/1" groups="qcom,waipio-vendor"/>
+  <project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8550/audio/pal" revision="b09836edccef272dd4efc56bef3c46ff4a348a22" upstream="refs/changes/60/524660/1" dest-branch="refs/changes/60/524660/1" groups="kailua-audio,qcom"/>
+  <project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8650/audio/pal" revision="481f59ae2a905e82d7169490f0541022d0341217" upstream="refs/changes/93/524693/1" dest-branch="refs/changes/93/524693/1" groups="lanai-audio,qcom"/>
   <project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8750/audio/pal" revision="de1d3ed6122635e64f50933a8c48d81c06045339" upstream="lineage-24.0-caf-sm8750" dest-branch="lineage-24.0-caf-sm8750" groups="pakala-audio,qcom"/>
   <project name="LineageOS/android_vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8850/audio/pal" revision="b068316f0c4ff45a0dfdd7757fd097fec127057d" upstream="lineage-24.0-caf-sm8850" dest-branch="lineage-24.0-caf-sm8850" groups="kaanapali-audio,qcom"/>
   <project name="LineageOS/android_vendor_qcom_opensource_audio" path="vendor/qcom/opensource/commonsys/audio" revision="d73c0cdc4877aea38e4f159fde9991022c8740d9" upstream="lineage-24.0" dest-branch="lineage-24.0" groups="qcom,qssi"/>
@@ -250,8 +249,8 @@
   <project name="LineageOS/android_vendor_qcom_opensource_wfd-commonsys" path="vendor/qcom/opensource/commonsys/wfd" revision="b54a2fce355046c790949e9ec3445a7065dc5665" upstream="lineage-24.0" dest-branch="lineage-24.0" groups="kaanapali-video,qcom"/>
   <project name="LineageOS/android_vendor_st_opensource_keymaster" path="vendor/st/opensource/keymaster" revision="01ede79cc21b79371e329007c2c1e330a8415996" upstream="lineage-24.0" dest-branch="lineage-24.0" groups="kaanapali-vendor,qcom"/>
   <project name="LineageOS/scripts" path="lineage/scripts" revision="ea2b65528d36900b4d9b84c82deab40245084b2a" upstream="main" dest-branch="main" groups="tools"/>
-  <project name="OTA" path="synkaeon/OTA" remote="synk" revision="df18abe4044e5810cf6c6798af8cbe0b4074db40" upstream="cnb" dest-branch="cnb"/>
-  <project name="OTA" path="synkaeon/OTA-VANILLA" remote="synk" revision="b911468b17c71f732971b97bb479bec747aa70fe" upstream="cnb-vanilla" dest-branch="cnb-vanilla"/>
+  <project name="OTA" path="synkaeon/OTA" remote="synk" revision="1cde1d0ca14d1404017ab61c3d1a78e2b21ec0fc" upstream="cnb" dest-branch="cnb"/>
+  <project name="OTA" path="synkaeon/OTA-VANILLA" remote="synk" revision="6205198ae0e25d5cceadc30410b244d838fe0935" upstream="cnb-vanilla" dest-branch="cnb-vanilla"/>
   <project name="art" remote="synk" revision="99b6858ce3aae4d5868dd88fcc9a2060f8f44c40" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="bionic" remote="synk" revision="9165f2452b3b07c8559ebb00b65839d89f3cbd61" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="bootable_recovery" path="bootable/recovery" remote="synk" revision="33133bb6710a85b4ffcc30396ebfc135a7990de1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
@@ -264,7 +263,7 @@
     <linkfile src="tools" dest="build/tools"/>
   </project>
   <project name="build_blueprint" path="build/blueprint" remote="synk" revision="ef61d4c1f1ffc8a514075f6a4207599810198024" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,tradefed"/>
-  <project name="build_soong" path="build/soong" remote="synk" revision="5065c402c0070390ebd7411f21527f645df749ab" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,tradefed"/>
+  <project name="build_soong" path="build/soong" remote="synk" revision="c1543e6220ee321f02527fd5fb13425f1fbfc96a" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,tradefed"/>
   <project name="device/common" remote="aosp" revision="9e48dd8859c3eb6b911bcc9d1ce48a4278bd03f5" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,pdk-cw-fs"/>
   <project name="device/generic/arm64" remote="aosp" revision="71380158d818de918338e34a9cb72316fe3cfa4e" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk"/>
   <project name="device/generic/armv7-a-neon" remote="aosp" revision="7820c7396373b5f28b7aae74a28c0be36d905ce5" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk"/>
@@ -288,15 +287,16 @@
   <project name="external_rust_crates_openssl" path="external/rust/crates/openssl" remote="synk" revision="130352562c23346de908251b2eaefdc0e86bfa60" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="external_zstd" path="external/zstd" remote="synk" revision="1c4545a20aa2fc85d95093497cd6f5bb67401984" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="frameworks_av" path="frameworks/av" remote="synk" revision="ee339f3e1c465ada366707d6c26b69a34f819ea1" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
-  <project name="frameworks_base" path="frameworks/base" remote="synk" revision="6dd97709c3dd0a84954079dc0cf45ab3ce910e3b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
+  <project name="frameworks_base" path="frameworks/base" remote="synk" revision="52d8979817e11a0d8ec1a50058a7afcb72bbf635" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
   <project name="frameworks_libs_systemui" path="frameworks/libs/systemui" remote="synk" revision="8f9ab8409c36e310915ffee73a9d6d6bcd2375cd" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs,sysui-studio"/>
-  <project name="frameworks_native" path="frameworks/native" remote="synk" revision="db7103f7eb28170fec5ab88b040f0a71c5380cf8" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="frameworks_native" path="frameworks/native" remote="synk" revision="6bd0013dd36b32294d417d754787f0e6768a672e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="frameworks_opt_net_wifi" path="frameworks/opt/net/wifi" remote="synk" revision="d563364166fa686187948d3d50232e8caa57b2fc" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
   <project name="frameworks_opt_telephony" path="frameworks/opt/telephony" remote="synk" revision="dbb79e3b99d11c0014e4892d26a489c7b04e9b96" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
   <project name="hardware_google_pixel" path="hardware/google/pixel" remote="synk" revision="f32b02140b248c094f234b1c4cf03753e10ecd9b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="generic_fs,pdk-desktop,pdk-gs-arm,pdk-gs-imgtec,pixel"/>
   <project name="hardware_interfaces" path="hardware/interfaces" remote="synk" revision="d8a358f49e2430bd0d95fb083c194a1b124a4da0" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,sysui-studio"/>
   <project name="hardware_lineage_compat" path="hardware/lineage/compat" remote="synk" revision="fd4ebf45b2979dc4a41550032a3684d24aecd742" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="hardware_lineage_wfd" path="hardware/lineage/wfd" remote="synk" revision="8a642fe31527a7c7ad8bca4c0356b0b1148cca76" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="hardware_qcom_audio" path="hardware/qcom-caf/sm8150/audio" remote="synk" revision="a1b4abac28e317784d99f82c186e3e5e35a6b8e0" upstream="cnb-caf-sm8150" dest-branch="cnb-caf-sm8150" groups="msmnile,qcom"/>
   <project name="hardware_qcom_audio-ar" path="hardware/qcom-caf/sm8450-6.6/audio/primary-hal" remote="synk" revision="4d5d140066b68bbe90e446ce4c58f23e47771acd" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom,waipio-6.6-vendor"/>
   <project name="hardware_qcom_display" path="hardware/qcom-caf/sm8150/display" remote="synk" revision="ea5bda652bab28325dc0a2abcdbcfe8e8178dce9" upstream="cnb-caf-sm8150" dest-branch="cnb-caf-sm8150" groups="qcom"/>
   <project name="hardware_qcom_display" path="hardware/qcom-caf/sm8450-6.6/display/hal" remote="synk" revision="f15bd0ca4cf1e6a9fcb4efdd1a80bf631cbdacc6" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom"/>
@@ -328,7 +328,8 @@
   <project name="kernel/tests" remote="aosp" revision="8fb854c2091615b7c164c52465e47f1c5a260fd6" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,vts"/>
   <project name="kernel_configs" path="kernel/configs" remote="synk" revision="10c6e02d4de0058e2c7e9f849241de16aeb9b8f3" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk,vts"/>
   <project name="lineage-sdk" remote="synk" revision="742ecfae1af9e190da585c7c5a255641fbc3d353" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="manifest" path="synkaeon/manifest" remote="synk" revision="61f45e453d1b1e583b246434c02fc0752b5308eb" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="manifest" path="synkaeon/manifest" remote="synk" revision="1208675f16dc54892a59b2e41c5275f51125bc21" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="packages_apps_AeonLab" path="packages/apps/AeonLab" remote="synk" revision="b5c173da0a5438583475d8b57693d83ab596d7f3" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_BtHelper" path="packages/apps/BtHelper" remote="synk" revision="9acb894280868113a068b02036172aeb6b6c5e1c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_ColumbusService" path="packages/apps/ColumbusService" remote="synk" revision="dc2ed5eb0100529bac23657108d5667997e13ada" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_DocumentsUI" path="packages/apps/DocumentsUI" remote="synk" revision="ffac1576a553b18809437fbbb8f9cf98cb4de962" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
@@ -340,14 +341,13 @@
   <project name="packages_apps_Messaging" path="packages/apps/Messaging" remote="synk" revision="a95ca529d9812f7c0364ca7ea2cc94edfa762fa5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs"/>
   <project name="packages_apps_OmniStyle" path="packages/apps/OmniStyle" remote="synk" revision="dc16dccebbde6f2d1c936b0b44923e5e859d0222" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_Sandbox" path="packages/apps/Sandbox" remote="synk" revision="ef084af71138d9396a035cd4fc27c722437e6d73" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="packages_apps_Settings" path="packages/apps/Settings" remote="synk" revision="7ee6bf14561a9876457be45df6d8dbeb37a84a41" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs,sysui-studio"/>
+  <project name="packages_apps_Settings" path="packages/apps/Settings" remote="synk" revision="ed630d6e897432e42afd5b5a79af09b03c461f42" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs,sysui-studio"/>
   <project name="packages_apps_SetupWizard" path="packages/apps/SetupWizard" remote="synk" revision="4c23ceef1e0be0b3d5ab8d9f554ad4d77df0f4be" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_Stk" path="packages/apps/Stk" remote="synk" revision="c4b9b427faa9023ce64e26885b3879ce83d2b30c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="apps_stk,pdk-fs"/>
-  <project name="packages_apps_SynkLab" path="packages/apps/SynkLab" remote="synk" revision="17097a9ee4be3ad9119d5b98b17562f03631829b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_SystemUIClocks" path="packages/apps/SystemUIClocks" remote="synk" revision="aa348429221288beb887db9076e2b41c324f41ef" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="packages_apps_ThemeStore" path="packages/apps/ThemeStore" remote="synk" revision="5fc69d6414a25f7b1b67dae731ae5150be9c544b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="packages_apps_ThemeStore" path="packages/apps/ThemeStore" remote="synk" revision="cb5c7d360a802e8a2b98e45929b1e5c804777b1a" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_TvSettings" path="packages/apps/TvSettings" remote="synk" revision="79dfb01469bc66f84911b77e44db53dff1f63b6e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-tvc,pdk-fs"/>
-  <project name="packages_apps_Updater" path="packages/apps/Updater" remote="synk" revision="e3f6be88f7485d4c22cba26e50fe9843bf407d12" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="packages_apps_Updater" path="packages/apps/Updater" remote="synk" revision="6bbc8723a88a05e7e0eae1dab9024c314127953c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_apps_WallpaperPicker2" path="packages/apps/WallpaperPicker2" remote="synk" revision="1c2627df87d71c0381eaa3f794c24b521f47d61c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-fs,sysui-studio"/>
   <project name="packages_modules_Bluetooth" path="packages/modules/Bluetooth" remote="synk" revision="cf8f0cfcd5d7420f1dc12dff72ed9e75d2b88565" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="packages_modules_Connectivity" path="packages/modules/Connectivity" remote="synk" revision="0b043733f22d968b9dfadb0f60929e1b66052a43" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
@@ -357,7 +357,7 @@
   <project name="packages_modules_common" path="packages/modules/common" remote="synk" revision="69fde63cc77b7c3b4ebf71e0d4417bee7288942d" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_providers_MediaProvider" path="packages/providers/MediaProvider" remote="synk" revision="e5714b1c53e845f64081454b589357556c0eba3e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_providers_TelephonyProvider" path="packages/providers/TelephonyProvider" remote="synk" revision="3885481093fde821b2fb17731ef80bf4ba704fce" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
-  <project name="packages_resources_apps" path="packages/resources/apps" remote="synk" revision="c180d729016ddfca19bbf58d1d866c6eb5535fc5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="packages_resources_apps" path="packages/resources/apps" remote="synk" revision="d6ca9a14c3354e77f1213a5565fd7a33cbe595fa" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_services_OmniJaws" path="packages/services/OmniJaws" remote="synk" revision="ee1c1426e022a2d6eb8372490d67b71b8f248b4b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="packages_services_Telecomm" path="packages/services/Telecomm" remote="synk" revision="f40ee001ff6e924332c0f858c39c8e29150c01d5" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
   <project name="packages_services_Telephony" path="packages/services/Telephony" remote="synk" revision="7efaf3bcc29331230e25988056ce0f2d43a22447" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk-cw-fs,pdk-fs"/>
@@ -1245,7 +1245,7 @@
   <project name="platform/tools/tradefederation/prebuilts" path="tools/tradefederation/prebuilts" remote="aosp" revision="8d939d4faf4f1daca012b80b8b55b6172f635add" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,tradefed" clone-depth="1"/>
   <project name="platform/tools/treble" path="tools/treble" remote="aosp" revision="ba8c764a532e1d046053f8332c810dbaaaad47d2" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,tools"/>
   <project name="platform/tools/trebuchet" path="tools/trebuchet" remote="aosp" revision="1f24c97f1189598850b3aee42f503ca2258b61fa" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="cts,pdk,pdk-cw-fs,pdk-fs,tools"/>
-  <project name="system_core" path="system/core" remote="synk" revision="6dec6f4e19ecdf1b0e5c958bf4f29ca3e95dd71f" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
+  <project name="system_core" path="system/core" remote="synk" revision="a1909110a51bf8488c7792825ac341143341658c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_fs_fs_mgr" path="system/fs/fs_mgr" remote="synk" revision="b8ec21ac82789f7aee9ebb367ba12edee5b02f3e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_libhwbinder" path="system/libhwbinder" remote="synk" revision="b5b41247d228e84208f518ebec6bdcd38954923e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
   <project name="system_media" path="system/media" remote="synk" revision="439304b2c059d345679cacf5d66b00fb4e8fa5ce" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="pdk"/>
@@ -1290,19 +1290,19 @@
   <project name="trusty/vendor/google/aosp" remote="aosp" revision="9c665900ef073ff232ad891bd440fa8f129018fe" upstream="refs/tags/android-17.0.0_r2" dest-branch="refs/tags/android-17.0.0_r2" groups="pdk,trusty">
     <copyfile src="lk_inc.mk" dest="lk_inc.mk"/>
   </project>
-  <project name="vendor_extras" path="vendor/extras" remote="synk" revision="27633079492f32f1f7001993dff34685d38ff67e" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="vendor_extras" path="vendor/extras" remote="synk" revision="9e8d2a1111893e6174c11bd383aab31a30d4bb24" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="vendor_gms" path="vendor/gms" remote="synk" revision="2de9e15fa47ca97824af871f40171e4534887190" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" clone-depth="1"/>
   <project name="vendor_gms-mosey" path="vendor/gms-mosey" remote="synk" revision="4c5de652b7084d27ea640943bcf4227db7ed2ee2" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="vendor_google_interfaces" path="vendor/google/interfaces" remote="atelier" revision="06af7b27ec080e6127f268f030c80401496979fd" upstream="refs/heads/cp4a" dest-branch="refs/heads/cp4a"/>
   <project name="vendor_google_libraries" path="vendor/google/libraries" remote="atelier" revision="3f8f444e6b4636381c82cb7fa5d8a4cd27dc05d9" upstream="refs/heads/cp4a" dest-branch="refs/heads/cp4a"/>
-  <project name="vendor_packages_SettingsGoogle" path="vendor/unbundled_google/packages/SettingsGoogle" remote="synk" revision="7ce5c067fda8280eeda9fd0323a4c9ec740f8415" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="vendor_packages_SystemUIGoogle" path="vendor/unbundled_google/packages/SystemUIGoogle" remote="synk" revision="3f8ce914ebb1ea2f87c050572ebe01cd2c5bcf4a" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="vendor_packages_SettingsGoogle" path="vendor/unbundled_google/packages/SettingsGoogle" remote="synk" revision="5cdaa40ef93b86493ef2141501875500991907b9" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="vendor_packages_SystemUIGoogle" path="vendor/unbundled_google/packages/SystemUIGoogle" remote="synk" revision="07bd7b263ba18903cbbd0d366c3c1420ee143917" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="vendor_pixel-style" path="vendor/pixel-style" remote="synk" revision="75f5a7bd0f4bee4219f5cfc9741a4c24f1e1f6cb" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8450-6.6/audio/pal" remote="synk" revision="067705a00a60ea363249d436501e7f03f3bab063" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom,waipio-6.6-vendor"/>
   <project name="vendor_qcom_opensource_display-core" path="hardware/qcom-caf/sm8450-6.6/display/core" remote="synk" revision="7738907047571d33cd8a4a222672826e7e654930" upstream="cnb-caf-sm8450-6.6" dest-branch="cnb-caf-sm8450-6.6" groups="qcom"/>
   <project name="vendor_qcom_opensource_vibrator" path="vendor/qcom/opensource/vibrator" remote="synk" revision="f643a73f674a7c91d8bd7a7cb16f8f4611d876c6" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb" groups="kaanapali-vendor,qcom"/>
-  <project name="vendor_synkaeon" path="vendor/lineage" remote="synk" revision="e5b66cbd8e580e3a44415632760c0d38a7833cf8" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
-  <project name="vendor_themes" path="vendor/themes" remote="synk" revision="9f8fed166e6e074d1b1fc03c59f5f3926f186a5c" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="vendor_synkaeon" path="vendor/lineage" remote="synk" revision="7745368c39a9eb71e01f54be6302a5f3f2e9518b" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
+  <project name="vendor_themes" path="vendor/themes" remote="synk" revision="99a4c1acb88832b8a3b2fb3f040c48fec46d7314" upstream="refs/heads/cnb" dest-branch="refs/heads/cnb"/>
   <project name="vendor_unbundled_google_libraries" path="vendor/unbundled_google/libraries" remote="atelier" revision="c52b38114387b5c1483bb46d8f384a219636c2d5" upstream="refs/heads/cp4a" dest-branch="refs/heads/cp4a"/>
   <project name="vendor_unbundled_google_libs_AndroidNextEffects" path="vendor/unbundled_google/libs/AndroidNextEffects" remote="atelier" revision="0d8f426e56cdbd5f69c7e9ce543e22e437e21e71" upstream="refs/heads/cp4a" dest-branch="refs/heads/cp4a"/>
   

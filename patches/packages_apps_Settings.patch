@@ -1,20 +1,3 @@
-diff --git a/res/drawable/build_maintainer_avatar.xml b/res/drawable/build_maintainer_avatar.xml
-new file mode 100644
-index 00000000000..0b4df2a040f
---- /dev/null
-+++ b/res/drawable/build_maintainer_avatar.xml
-@@ -0,0 +1,11 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+     SPDX-FileCopyrightText: The LineageOS Project
-+     SPDX-License-Identifier: Apache-2.0
-+-->
-+<!-- Picture shown with build_maintainer_summary on the Model page. Empty by default, so the
-+     initial underneath stays visible. Devices replace it with an overlay. -->
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"
-+    android:shape="rectangle">
-+    <solid android:color="@android:color/transparent" />
-+</shape>
 diff --git a/res/values/synkaeon_arrays.xml b/res/values/synkaeon_arrays.xml
 index 15c7cda2cf3..79cc3e9804f 100644
 --- a/res/values/synkaeon_arrays.xml
@@ -53,20 +36,10 @@ index 98f28f4c016..01b9664ea03 100644
 +    <bool name="config_ram_boost_supported" translatable="false">false</bool>
  </resources>
 diff --git a/res/values/synkaeon_strings.xml b/res/values/synkaeon_strings.xml
-index 7283df95dd5..f53272523ae 100644
+index 4e011bf7ee0..d5d4cc7f6af 100644
 --- a/res/values/synkaeon_strings.xml
 +++ b/res/values/synkaeon_strings.xml
-@@ -9,7 +9,8 @@
- 
-     <!-- Android version screen, build maintainer -->
-     <string name="build_maintainer_label">Maintained by</string>
--    <string name="build_maintainer">Build maintainer</string>
-+    <string name="build_maintainer">Build Maintainer</string>
-+    <string name="build_maintainer_purpose" translatable="false">The name of the person who maintains this build</string>
-     <string name="build_maintainer_summary" translatable="false">Unknown</string>
-     <string name="build_maintainer_donate_url" translatable="false">https://linktr.ee/joeyhuab</string>
-     <string name="maintainer_link_github">GitHub profile</string>
-@@ -451,4 +452,13 @@
+@@ -457,4 +457,13 @@
      <string name="battery_saver_dark_theme_summary">Dark theme turns on and stays on while Battery Saver is on. Saves the most battery on OLED screens.</string>
      <!-- Not shown in the UI; describes the preference for the settings API -->
      <string name="battery_saver_dark_theme_purpose">Controls whether Battery Saver turns on dark theme and prevents changing it until Battery Saver turns off.</string>
@@ -101,160 +74,6 @@ index 8bae96dec65..7ccc47dca21 100644
          <Preference
              android:key="date_time_settings"
              android:title="@string/date_and_time"
-diff --git a/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollEnrollingView.java b/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollEnrollingView.java
-index 08310c61ea8..615b0de8565 100644
---- a/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollEnrollingView.java
-+++ b/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollEnrollingView.java
-@@ -38,6 +38,7 @@ import android.view.LayoutInflater;
- import android.view.Surface;
- import android.view.View;
- import android.view.ViewGroup;
-+import android.view.ViewTreeObserver;
- import android.view.WindowInsets;
- import android.view.WindowManager;
- import android.view.accessibility.AccessibilityManager;
-@@ -68,6 +69,7 @@ import java.util.Locale;
-  * View for udfps enrolling.
-  */
- public class UdfpsEnrollEnrollingView extends GlifLayout {
-+    private static final int LOW_SENSOR_BUTTON_SPACING_DP = 8;
- 
-     private final UdfpsUtils mUdfpsUtils;
-     private final Context mContext;
-@@ -86,6 +88,10 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
-     private ObjectAnimator mHeaderScrollAnimator;
-     private boolean mIsUdfpsLocationLow;
- 
-+    // The footer button only gets its final size after the first layout.
-+    private final ViewTreeObserver.OnGlobalLayoutListener mLowSensorLayoutListener =
-+            this::fitProgressBarBesideFooterButton;
-+
-     public UdfpsEnrollEnrollingView(Context context, AttributeSet attrs) {
-         super(context, attrs);
-         mContext = context;
-@@ -163,7 +169,52 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
-         return metrics.scaledDensity;
-     }
- 
-+    @Override
-+    protected void onAttachedToWindow() {
-+        super.onAttachedToWindow();
-+        if (mIsUdfpsLocationLow && !mIsLandscape) {
-+            getViewTreeObserver().addOnGlobalLayoutListener(mLowSensorLayoutListener);
-+        }
-+    }
-+
-+    @Override
-+    protected void onDetachedFromWindow() {
-+        getViewTreeObserver().removeOnGlobalLayoutListener(mLowSensorLayoutListener);
-+        super.onDetachedFromWindow();
-+    }
-+
-+    /**
-+     * Makes the progress bar as large as the screen edge and the footer button allow. The sensor
-+     * is beside the button here, so there is no room above the footer bar to fit it into.
-+     */
-+    private void fitProgressBarBesideFooterButton() {
-+        if (mUdfpsEnrollView == null || mUdfpsEnrollView.getOverlayParams() == null) {
-+            return;
-+        }
-+        final UdfpsOverlayParams params = mUdfpsEnrollView.getOverlayParams();
-+        final Rect sensor = params.getSensorBounds();
-+        int radius = params.getNaturalDisplayHeight() - sensor.centerY();
-+        final Button button = getMixin(FooterBarMixin.class).getSecondaryButtonView();
-+        if (button != null && button.getWidth() > 0) {
-+            final int[] location = new int[2];
-+            button.getLocationOnScreen(location);
-+            // From the center of the sensor to the nearest point of the button.
-+            final int dx = Math.max(0, Math.max(location[0] - sensor.centerX(),
-+                    sensor.centerX() - (location[0] + button.getWidth())));
-+            final int dy = Math.max(0, Math.max(location[1] - sensor.centerY(),
-+                    sensor.centerY() - (location[1] + button.getHeight())));
-+            final int spacing = Math.round(LOW_SENSOR_BUTTON_SPACING_DP
-+                    * getResources().getDisplayMetrics().density);
-+            radius = Math.min(radius, (int) Math.hypot(dx, dy) - spacing);
-+        }
-+        mUdfpsEnrollView.setMaxProgressBarRadius(radius);
-+    }
-+
-     void adjustUdfpsVieWithFooterBar() {
-+        if (mIsUdfpsLocationLow && !mIsLandscape) {
-+            fitProgressBarBesideFooterButton();
-+            return;
-+        }
-         final FrameLayout allContent = findViewById(R.id.suc_layout_status);
-         final ImageView udfpsProgressView = findViewById(
-                 R.id.udfps_enroll_animation_fp_progress_view);
-@@ -277,6 +328,14 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
- 
-         if (!mIsLandscape) {
-             adjustPortraitPaddings();
-+            if (mIsUdfpsLocationLow) {
-+                // Part of the progress bar is below the content area, behind the footer bar.
-+                for (ViewGroup view = (ViewGroup) mUdfpsEnrollView.getParent(); view != this;
-+                        view = (ViewGroup) view.getParent()) {
-+                    view.setClipChildren(false);
-+                    view.setClipToPadding(false);
-+                }
-+            }
-         } else if (mShouldUseReverseLandscape) {
-             swapHeaderAndContent();
-         }
-diff --git a/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollView.java b/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollView.java
-index 0c80b483661..58030b5eb43 100644
---- a/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollView.java
-+++ b/src/com/android/settings/biometrics/fingerprint/UdfpsEnrollView.java
-@@ -52,6 +52,8 @@ public class UdfpsEnrollView extends FrameLayout implements UdfpsEnrollHelper.Li
-     private ImageView mFingerprintProgressView;
- 
-     private int mProgressBarRadius;
-+    /** Longest distance from the center of the sensor to the outside of the progress bar. */
-+    private int mMaxProgressBarRadius = Integer.MAX_VALUE;
- 
-     // sensorRect may be bigger than the sensor. True sensor dimensions are defined in
-     // overlayParams.sensorBounds
-@@ -116,9 +118,7 @@ public class UdfpsEnrollView extends FrameLayout implements UdfpsEnrollHelper.Li
-         mOverlayParams = params;
- 
-         post(() -> {
--            mProgressBarRadius =
--                    (int) (mOverlayParams.getScaleFactor() * getContext().getResources().getInteger(
--                            R.integer.config_udfpsEnrollProgressBar));
-+            updateProgressBarRadius();
-             mSensorRect = new Rect(mOverlayParams.getSensorBounds());
- 
-             onSensorRectUpdated();
-@@ -142,6 +142,30 @@ public class UdfpsEnrollView extends FrameLayout implements UdfpsEnrollHelper.Li
-         onSensorRectUpdated();
-     }
- 
-+    /**
-+     * Limits the progress bar to this distance from the center of the sensor, in pixels.
-+     */
-+    void setMaxProgressBarRadius(int maxRadius) {
-+        if (maxRadius == mMaxProgressBarRadius) {
-+            return;
-+        }
-+        mMaxProgressBarRadius = maxRadius;
-+        // Before the first update, setOverlayParams() has yet to apply it.
-+        if (mSensorRect != null) {
-+            updateProgressBarRadius();
-+            onSensorRectUpdated();
-+        }
-+    }
-+
-+    private void updateProgressBarRadius() {
-+        final int radius =
-+                (int) (mOverlayParams.getScaleFactor() * getContext().getResources().getInteger(
-+                        R.integer.config_udfpsEnrollProgressBar));
-+        final int maxRadius =
-+                mMaxProgressBarRadius - mOverlayParams.getSensorBounds().width() / 2;
-+        mProgressBarRadius = Math.min(radius, Math.max(0, maxRadius));
-+    }
-+
-     private void onSensorRectUpdated() {
-         updateDimensions();
- 
 diff --git a/src/com/android/settings/dashboard/DashboardFragment.java b/src/com/android/settings/dashboard/DashboardFragment.java
 index b55de4b7446..1d21e2ece78 100644
 --- a/src/com/android/settings/dashboard/DashboardFragment.java
@@ -298,62 +117,18 @@ index b56d0d6cc30..92f7169e85f 100644
          preference.isCopyingEnabled = true
      }
  
-diff --git a/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt
-new file mode 100644
-index 00000000000..7e82b8bc1b8
---- /dev/null
-+++ b/src/com/android/settings/deviceinfo/firmwareversion/BuildMaintainerPreference.kt
-@@ -0,0 +1,38 @@
-+/*
-+ * SPDX-FileCopyrightText: Evolution X
-+ * SPDX-License-Identifier: Apache-2.0
-+ */
-+
-+package com.android.settings.deviceinfo.firmwareversion
-+
-+import android.content.Context
-+import androidx.preference.Preference
-+import com.android.settings.R
-+import com.android.settingslib.metadata.PreferenceMetadata
-+import com.android.settingslib.metadata.PreferenceSummaryProvider
-+import com.android.settingslib.preference.PreferenceBinding
-+
-+/** Maintainer name on the Android version screen, set by the build_maintainer_summary overlay. */
-+class BuildMaintainerPreference :
-+    PreferenceMetadata, PreferenceSummaryProvider, PreferenceBinding {
-+
-+    override val key: String
-+        get() = "build_maintainer"
-+
-+    override val purpose: Int
-+        get() = R.string.build_maintainer_purpose
-+
-+    override val title: Int
-+        get() = R.string.build_maintainer
-+
-+    override val indexable
-+        get() = false
-+
-+    override fun bind(preference: Preference, metadata: PreferenceMetadata) {
-+        super.bind(preference, metadata)
-+        preference.isCopyingEnabled = true
-+    }
-+
-+    override fun getSummary(context: Context): CharSequence? =
-+        context.getString(R.string.build_maintainer_summary)
-+}
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt b/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
-index 3032c25dd97..8260878bb88 100644
+index 397a9641314..c60ccdb1145 100644
 --- a/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
 +++ b/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
-@@ -72,6 +72,7 @@ open class FirmwareVersionScreen : PreferenceScreenMixin, PreferenceSummaryProvi
+@@ -77,6 +77,7 @@ open class FirmwareVersionScreen : PreferenceScreenMixin, PreferenceSummaryProvi
+     private fun plainHierarchy(context: Context) =
          preferenceHierarchy(context) {
              +SynkaeonLogoPreference()
-             +AboutDeviceNamePreference()
 +            +BuildMaintainerPreference()
+             +AboutDeviceNamePreference()
              +FirmwareVersionDetailPreference()
              +LineageVersionDetailPreference()
-             +SecurityPatchLevelPreference()
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt
 index ddf319ccb1c..83637fc396d 100644
 --- a/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt
@@ -390,30 +165,6 @@ index a048a161111..31f28743994 100644
          preference.isCopyingEnabled = true
      }
  
-diff --git a/src/com/android/settings/deviceinfo/hardwareinfo/ModelPageController.java b/src/com/android/settings/deviceinfo/hardwareinfo/ModelPageController.java
-index 46841f8babd..ffd2a0c63be 100644
---- a/src/com/android/settings/deviceinfo/hardwareinfo/ModelPageController.java
-+++ b/src/com/android/settings/deviceinfo/hardwareinfo/ModelPageController.java
-@@ -94,8 +94,9 @@ import static com.android.settings.deviceinfo.hardwareinfo.ModelPageMotion.SLOW_
-  *           maintainer → name, currently_maintained → badge, paypal → link.
-  *           Tapping the card opens the GitHub profile; the Support button
-  *           opens the donate URL (hidden when none is set).
-- *        b) build_maintainer_summary overlay (unofficial builds): name and
-- *           Support button only, no badge, no avatar, card not clickable
-+ *        b) build_maintainer_summary overlay (unofficial builds): name,
-+ *           build_maintainer_avatar and Support button only, no badge,
-+ *           card not clickable
-  *   3. OEM + specs card — OEM name from OTA JSON falling back to
-  *                         ro.product.manufacturer.
-  *
-@@ -1246,6 +1247,7 @@ public class ModelPageController extends BasePreferenceController {
-             }
-         } else {
-             if (badgeView != null) badgeView.setVisibility(View.GONE);
-+            if (avatarView != null) avatarView.setImageResource(R.drawable.build_maintainer_avatar);
-             final String donateUrl = UrlUtils.sanitizeUrl(overlayDonateUrl);
-             setupMaintainerActions(card, support, null, donateUrl);
-         }
 diff --git a/src/com/android/settings/homepage/TopLevelSettings.java b/src/com/android/settings/homepage/TopLevelSettings.java
 index 8713d6d02ce..b457651fb4f 100644
 --- a/src/com/android/settings/homepage/TopLevelSettings.java
