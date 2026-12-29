@@ -6,6 +6,9 @@
 # Personal version of lineage_mona with root: same ROM, different kernel, plus
 # the KernelSU Next manager. Nothing outside this directory refers to it.
 
+# Its own update file. This has to come first.
+MONA_OTA_NAME := su
+
 $(call inherit-product, device/motorola/mona/lineage_mona.mk)
 
 # Kernel with KernelSU Next and SUSFS (WildKernels). BoardConfig.mk uses the
