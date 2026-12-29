@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string-array name="profile_entries">
+        <item>@string/profile_dynamic</item>
+        <item>@string/profile_movie</item>
+        <item>@string/profile_music</item>
+        <item>@string/profile_spatial</item>
+    </string-array>
+    <!-- Profile ids in /vendor/etc/dolby/dax-default.xml -->
+    <string-array name="profile_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>4</item>
+    </string-array>
+
+    <string-array name="tone_entries">
+        <item>@string/tone_off</item>
+        <item>@string/tone_detailed</item>
+        <item>@string/tone_balanced</item>
+        <item>@string/tone_warm</item>
+    </string-array>
+    <!-- Intelligent equalizer presets in the same file; 0 is off -->
+    <string-array name="tone_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+</resources>

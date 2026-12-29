@@ -211,10 +211,10 @@ index 692a487..6a96683 100644
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 diff --git a/README-synkaeon.md b/README-synkaeon.md
 new file mode 100644
-index 0000000..6f83f03
+index 0000000..cdbc1ed
 --- /dev/null
 +++ b/README-synkaeon.md
-@@ -0,0 +1,181 @@
+@@ -0,0 +1,193 @@
 +# mona on Synkaeon (Android 17): stage 1
 +
 +Goal of this stage: get Android 17 to boot. It builds system, system_ext,
@@ -293,6 +293,18 @@ index 0000000..6f83f03
 +
 +Moto Note and its companions are in `../mona-stylus`; see the README there. The
 +pen slot is read by `MotoStylusController` in `frameworks/base`.
++
++## Dolby Atmos
++
++The effect is in the stock vendor image. `../mona-dolby` is the app that switches
++it on and holds its settings; see the README there.
++
++## Partner apps from Google Play
++
++During the first setup Google Play installs Motorola's list of partner apps, which
++it gets from the package `android.autoinstalls.config.motorola.layout`.
++`no-partner-apps` is an empty package with that name and our signature, so Play
++cannot install the real one. Included only in builds with Google apps.
 +
 +## Disabled vendor services
 +
@@ -554,10 +566,10 @@ index 0000000..187d2b9
 +fsync "$CUR"/*.txt* 2>/dev/null
 +exit 0
 diff --git a/device.mk b/device.mk
-index 928f035..bd2bfb4 100644
+index 928f035..22d3032 100644
 --- a/device.mk
 +++ b/device.mk
-@@ -1,91 +1,126 @@
+@@ -1,91 +1,129 @@
  #
 -# Copyright (C) 2022 The LineageOS Project
 -#
@@ -646,7 +658,8 @@ index 928f035..bd2bfb4 100644
 +# start call audio. This service translates them; without it they are dropped.
 +PRODUCT_PACKAGES += \
 +    qtiaudiohalvendorextn
-+
+ 
+-# Init
 +PRODUCT_SYSTEM_EXT_PROPERTIES += \
 +    ro.audio.ihaladaptervendorextension_enabled=true
 +
@@ -654,18 +667,23 @@ index 928f035..bd2bfb4 100644
 +# The stock vendor still registers a hwbinder HAL. Devices that launched on
 +# API 35 do not get hwservicemanager by default.
 +PRODUCT_HIDL_ENABLED := true
-+PRODUCT_PACKAGES += \
-+    android.hidl.allocator@1.0-service \
-+    android.hidl.memory@1.0-impl \
-+    hwservicemanager
-+
-+# IMS (VoLTE and VoNR calls)
-+$(call inherit-product, vendor/motorola/mona-ims/mona-ims-vendor.mk)
- 
--# Init
  PRODUCT_PACKAGES += \
 -    init.mmi.overlay.rc \
 -    init.vendor.st21nfc.rc
++    android.hidl.allocator@1.0-service \
++    android.hidl.memory@1.0-impl \
++    hwservicemanager
+ 
+-# LiveDisplay
+-$(call soong_config_set_bool,livedisplay_sysfs,enable_af,true)
++# IMS (VoLTE and VoNR calls)
++$(call inherit-product, vendor/motorola/mona-ims/mona-ims-vendor.mk)
+ 
+-# NFC
+ PRODUCT_PACKAGES += \
+-    android.hardware.nfc-service.st \
+-    com.android.nfc_extras \
+-    Tag
 +    ims-ext-common \
 +    ims_ext_common.xml \
 +    qti-telephony-hidl-wrapper \
@@ -677,20 +695,14 @@ index 928f035..bd2bfb4 100644
 +PRODUCT_COPY_FILES += \
 +    $(LOCAL_PATH)/init/stage1/init.mona.stage1.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.mona.stage1.rc
  
--# LiveDisplay
--$(call soong_config_set_bool,livedisplay_sysfs,enable_af,true)
+-# PowerShare
 +# Kernel
 +PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
- 
--# NFC
++
 +# MotoActions (chop for flashlight and other Motorola gestures)
- PRODUCT_PACKAGES += \
--    android.hardware.nfc-service.st \
--    com.android.nfc_extras \
--    Tag
++PRODUCT_PACKAGES += \
 +    MotoActions
- 
--# PowerShare
++
 +# Overlays
  PRODUCT_PACKAGES += \
 -    vendor.lineage.powershare-service.default
@@ -726,6 +738,9 @@ index 928f035..bd2bfb4 100644
 +
 +PRODUCT_COPY_FILES += \
 +    $(LOCAL_PATH)/recovery/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc
++
++# Dolby Atmos (the switch and settings; the effect itself is in the stock vendor)
++$(call inherit-product-if-exists, device/motorola/mona-dolby/dolby.mk)
 +
 +# Stylus (Moto Note and its companions)
 +$(call inherit-product-if-exists, device/motorola/mona-stylus/stylus.mk)
@@ -981,7 +996,7 @@ index 0000000..5f9bf68
 +    stop vendor.qesdk-securitymgr
 +    stop vendor.qsap.qapeservice
 diff --git a/lineage_mona.mk b/lineage_mona.mk
-index 7ec839a..dc24cf3 100644
+index 7ec839a..69a6efa 100644
 --- a/lineage_mona.mk
 +++ b/lineage_mona.mk
 @@ -22,6 +22,18 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
@@ -1003,7 +1018,7 @@ index 7ec839a..dc24cf3 100644
  # Inherit some common Lineage stuff.
  $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
  
-@@ -31,9 +43,11 @@ PRODUCT_MANUFACTURER := motorola
+@@ -31,9 +43,18 @@ PRODUCT_MANUFACTURER := motorola
  PRODUCT_BRAND := motorola
  PRODUCT_MODEL := moto g stylus - 2025
  
@@ -1011,6 +1026,13 @@ index 7ec839a..dc24cf3 100644
 +# Not android-motorola: with it, Google Play installs Motorola's partner apps
 +# during the first setup.
 +PRODUCT_GMS_CLIENTID_BASE := android-google
++
++# That alone is not enough: Play still fetches Motorola's app list. This empty
++# one takes its place.
++ifneq ($(WITH_GMS),false)
++PRODUCT_PACKAGES += \
++    MonaNoPartnerApps
++endif
  
  PRODUCT_BUILD_PROP_OVERRIDES += \
      DeviceProduct="mona_g" \
@@ -1036,6 +1058,80 @@ index 0000000..325c130
 +$(call inherit-product, device/motorola/mona/lineage_mona.mk)
 +
 +PRODUCT_NAME := lineage_mona_vanilla
+diff --git a/no-partner-apps/Android.bp b/no-partner-apps/Android.bp
+new file mode 100644
+index 0000000..0e5092e
+--- /dev/null
++++ b/no-partner-apps/Android.bp
+@@ -0,0 +1,13 @@
++//
++// SPDX-License-Identifier: Apache-2.0
++//
++
++// Takes the place of the app list that Google Play fetches for Motorola phones
++// during the first setup. Signed with our key, so Play cannot replace it.
++android_app {
++    name: "MonaNoPartnerApps",
++    manifest: "AndroidManifest.xml",
++    resource_dirs: ["res"],
++    sdk_version: "current",
++    product_specific: true,
++}
+diff --git a/no-partner-apps/AndroidManifest.xml b/no-partner-apps/AndroidManifest.xml
+new file mode 100644
+index 0000000..8e8be85
+--- /dev/null
++++ b/no-partner-apps/AndroidManifest.xml
+@@ -0,0 +1,24 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-License-Identifier: Apache-2.0
++-->
++<!-- The package name and the action are how Google Play and the launcher find it.
++     The version is above Motorola's (6005), so that theirs is never newer. -->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="android.autoinstalls.config.motorola.layout"
++    android:versionCode="999999"
++    android:versionName="empty">
++
++    <application
++        android:allowBackup="false"
++        android:hasCode="false"
++        android:label="@string/app_name">
++        <receiver
++            android:name=".DummyReceiver"
++            android:exported="false">
++            <intent-filter>
++                <action android:name="android.autoinstalls.config.action.PLAY_AUTO_INSTALL" />
++            </intent-filter>
++        </receiver>
++    </application>
++</manifest>
+diff --git a/no-partner-apps/res/values/strings.xml b/no-partner-apps/res/values/strings.xml
+new file mode 100644
+index 0000000..c2945d1
+--- /dev/null
++++ b/no-partner-apps/res/values/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="app_name" translatable="false">Device configuration</string>
++</resources>
+diff --git a/no-partner-apps/res/xml/auto_install.xml b/no-partner-apps/res/xml/auto_install.xml
+new file mode 100644
+index 0000000..1b3a067
+--- /dev/null
++++ b/no-partner-apps/res/xml/auto_install.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-License-Identifier: Apache-2.0
++     Deliberately empty: no apps to install.
++-->
++<install />
 diff --git a/product-stage1.prop b/product-stage1.prop
 new file mode 100644
 index 0000000..63872d5

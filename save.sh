@@ -12,7 +12,7 @@ frameworks/base hardware/motorola packages/apps/Settings packages/modules/Connec
 vendor/unbundled_google/packages/SettingsGoogle
 vendor/unbundled_google/packages/SystemUIGoogle"
 # Folders that are only ours: saved as files.
-FOLDERS="device/motorola/mona-ims device/motorola/mona-stock device/motorola/mona-stylus
+FOLDERS="device/motorola/mona-dolby device/motorola/mona-ims device/motorola/mona-stock device/motorola/mona-stylus
 device/motorola/mona-su"
 # Single files outside those folders. Never add anything from synkaeon-priv/keys.
 FILES="kernel/motorola/.find-ignore vendor/synkaeon-priv/generate-keys.sh"

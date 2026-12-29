@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="dolby_title">Dolby Atmos</string>
+    <string name="dolby_tile">Dolby Atmos</string>
+    <string name="dolby_summary">Richer sound from the speakers and headphones</string>
+    <string name="dolby_switch">Use Dolby Atmos</string>
+    <string name="dolby_unavailable">Dolby isn\u2019t available right now</string>
+
+    <string name="profile_title">Sound profile</string>
+    <string name="profile_dynamic">Dynamic</string>
+    <string name="profile_movie">Movie</string>
+    <string name="profile_music">Music</string>
+    <string name="profile_spatial">Spatial audio</string>
+
+    <string name="options_title">Options for this profile</string>
+    <string name="dialogue_title">Clearer dialogue</string>
+    <string name="dialogue_summary">Makes voices easier to hear</string>
+    <string name="dialogue_level_title">Dialogue level</string>
+    <string name="leveler_title">Volume leveling</string>
+    <string name="leveler_summary">Evens out loud and quiet parts</string>
+    <string name="bass_title">Bass boost</string>
+    <string name="speaker_surround_title">Speaker surround</string>
+    <string name="headphone_surround_title">Headphone surround</string>
+    <string name="tone_title">Tone</string>
+    <string name="tone_off">Default</string>
+    <string name="tone_detailed">Detailed</string>
+    <string name="tone_balanced">Balanced</string>
+    <string name="tone_warm">Warm</string>
+    <string name="reset_title">Reset this profile</string>
+    <string name="reset_done">Profile reset</string>
+</resources>

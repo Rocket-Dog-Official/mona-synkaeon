@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/dolby_title">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="enabled"
+        android:persistent="false"
+        android:title="@string/dolby_switch" />
+
+    <ListPreference
+        android:entries="@array/profile_entries"
+        android:entryValues="@array/profile_values"
+        android:key="profile"
+        android:persistent="false"
+        android:title="@string/profile_title" />
+
+    <PreferenceCategory
+        android:key="options"
+        android:title="@string/options_title">
+
+        <SwitchPreferenceCompat
+            android:key="dialogue"
+            android:persistent="false"
+            android:summary="@string/dialogue_summary"
+            android:title="@string/dialogue_title" />
+
+        <SeekBarPreference
+            android:key="dialogue_level"
+            android:max="12"
+            android:persistent="false"
+            android:title="@string/dialogue_level_title" />
+
+        <SwitchPreferenceCompat
+            android:key="leveler"
+            android:persistent="false"
+            android:summary="@string/leveler_summary"
+            android:title="@string/leveler_title" />
+
+        <SwitchPreferenceCompat
+            android:key="bass"
+            android:persistent="false"
+            android:title="@string/bass_title" />
+
+        <SwitchPreferenceCompat
+            android:key="speaker_surround"
+            android:persistent="false"
+            android:title="@string/speaker_surround_title" />
+
+        <SwitchPreferenceCompat
+            android:key="headphone_surround"
+            android:persistent="false"
+            android:title="@string/headphone_surround_title" />
+
+        <ListPreference
+            android:entries="@array/tone_entries"
+            android:entryValues="@array/tone_values"
+            android:key="tone"
+            android:persistent="false"
+            android:title="@string/tone_title" />
+
+        <Preference
+            android:key="reset"
+            android:persistent="false"
+            android:title="@string/reset_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

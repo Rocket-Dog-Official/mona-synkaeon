@@ -179,7 +179,7 @@ help of Claude Code, December 2026. Each patch shows exactly what was changed, a
 | --- | --- |
 | [bionic](patches/bionic.patch) | Start programs in a way that Motorola's Android 16 security filters allow |
 | [build/make](patches/build_make.patch) | Allow a ready-made `vendor_boot` image |
-| [device/motorola/mona](patches/device_motorola_mona.patch) | Android 17 on Motorola's Android 16 vendor files, recovery, flashing scripts, RAM Boost, build without Google |
+| [device/motorola/mona](patches/device_motorola_mona.patch) | Android 17 on Motorola's Android 16 vendor files, recovery, flashing scripts, RAM Boost, build without Google, no partner apps from Google Play |
 | [device/motorola/sm6475-common](patches/device_motorola_sm6475-common.patch) | Leave this folder out of the build |
 | [frameworks/base](patches/frameworks_base.patch) | Pen support, fingerprint brightness, flashlight time limit and pocket check, Back gesture |
 | [hardware/motorola](patches/hardware_motorola.patch) | Vibration pattern for the flashlight gesture |
@@ -187,6 +187,11 @@ help of Claude Code, December 2026. Each patch shows exactly what was changed, a
 | [packages/modules/Connectivity](patches/packages_modules_Connectivity.patch) | Do not crash when Motorola's data service unregisters twice |
 | [system/core](patches/system_core.patch) | USB IDs for Android Auto and other accessories |
 | [SettingsGoogle](patches/vendor_unbundled_google_packages_SettingsGoogle.patch) | Fingerprint setup layout and RAM Boost menu |
+| [Dolby Atmos settings](tree/device/motorola/mona-dolby) | A small app, written for this port, that switches on the Dolby effect in Motorola's vendor image |
+
+How to talk to the Dolby effect was learned from the open-source Dolby settings apps
+for Xiaomi phones in the custom ROM community, including Paranoid Android (AOSPA), and
+then checked on this phone. Thank you to their authors.
 
 ## Files that are not open source
 
@@ -198,12 +203,13 @@ are not in this repository.
 | Vendor, vendor_boot and dtbo images, SELinux policy, radio database | Motorola, Qualcomm and their suppliers | Motorola firmware `W1VAS36.62-22-26-7-2-5`. The GPL parts are listed under [Kernels](#kernel-modules-and-device-trees) |
 | Calling (IMS) app | Motorola and Qualcomm | The same firmware |
 | Moto Note and Handwriting Calculator | Motorola | Firmware `W1VAS36.62-22-16-18` |
+| Dolby Atmos effect, decoders and tuning | Dolby Laboratories and Motorola | Inside the vendor image above; no copies in this repository |
 | Google apps and Play services | Google | [Synkaeon/vendor_gms](https://github.com/Synkaeon/vendor_gms). Not in `lineage_mona_vanilla` |
 
 Android, Google Play and Pixel are trademarks of Google LLC. Motorola and moto g
-are trademarks of Motorola Trademark Holdings, LLC. This is a private project. It
-is not made, supported or approved by Google, Motorola, LineageOS, Evolution X or
-Synkaeon.
+are trademarks of Motorola Trademark Holdings, LLC. Dolby and Dolby Atmos are
+trademarks of Dolby Laboratories. This is a private project. It is not made,
+supported or approved by Google, Motorola, Dolby, LineageOS, Evolution X or Synkaeon.
 
 The maintainer picture (`build_maintainer_avatar.png`, inside the device/motorola/mona
 patch) was provided by Rocket-Dog-Official. It is not covered by any license on this

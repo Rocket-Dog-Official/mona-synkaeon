@@ -1,0 +1,5 @@
+# The settings page creates its switches and lists by name from
+# res/xml/dolby_settings.xml, so keep everything that can be created that way.
+-keepclasseswithmembers class * {
+    public <init>(android.content.Context, android.util.AttributeSet);
+}
