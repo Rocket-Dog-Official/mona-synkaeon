@@ -4,8 +4,11 @@ This ROM is Android 17 (QPR2) for the Motorola moto g stylus - 2025, code name
 `mona`. Almost all of it is other people's work. This page names that work, links
 the exact version used, and gives its license.
 
-Versions are those of the 2026-12-28 builds. If you are missing here, or something
-is wrong, please open an issue and it will be corrected.
+Versions are those of the update of 2026-12-29 (build `1798572887`). For the first 1.0
+release (build `1798540293`), see
+[this page as it was then](https://github.com/Rocket-Dog-Official/mona-synkaeon/blob/2bd8371/CREDITS.md).
+If you are missing here, or something is wrong, please open an issue and it will be
+corrected.
 
 - [What the ROM is made of](#what-the-rom-is-made-of)
 - [Kernels](#kernels)
@@ -24,7 +27,7 @@ is wrong, please open an issue and it will be corrected.
 | Android Open Source Project | Android itself, tag `android-17.0.0_r2` | [android.googlesource.com](https://android.googlesource.com) |
 | LineageOS | Changes to Android, apps, hardware support and the device trees, `lineage-24.0` and `lineage-24.2` | [github.com/LineageOS](https://github.com/LineageOS) |
 | Evolution X | The ROM that Synkaeon is based on, and that this port was first made for | [github.com/Evolution-X](https://github.com/Evolution-X) |
-| Synkaeon | The ROM this builds, branch `cnb` | [manifest at 61f45e453d1b](https://github.com/Synkaeon/manifest/tree/61f45e453d1b1e583b246434c02fc0752b5308eb) |
+| Synkaeon | The ROM this builds, branch `cnb` | [manifest at 1208675f16dc](https://github.com/Synkaeon/manifest/tree/1208675f16dc54892a59b2e41c5275f51125bc21) |
 | Atelier-AOSP | Interfaces and libraries for the Pixel-style system apps | [github.com/Atelier-AOSP](https://github.com/Atelier-AOSP) |
 
 Synkaeon and Evolution X also include work from many other ROMs and developers.
@@ -79,19 +82,35 @@ WildKernels' own credits are in
 
 ### Kernel modules and device trees
 
-The ROM uses the modules and device trees from Motorola's firmware
-`W1VAS36.62-22-26-7-2-5`, unchanged. Motorola publishes its kernel source at
-[github.com/MotorolaMobilityLLC](https://github.com/MotorolaMobilityLLC):
+The ROM uses the drivers (kernel modules) and device trees from Motorola's firmware
+`W1VAS36.62-22-26-7-2-5`, unchanged. Every one of these modules states a GPL license,
+for some as a choice of BSD or GPL. They were written by the Linux kernel community,
+Qualcomm, Motorola and the makers of the parts.
 
-- [kernel-msm](https://github.com/MotorolaMobilityLLC/kernel-msm/tree/MMI-W1VAS36.62-22-16-16),
-  [motorola-kernel-modules](https://github.com/MotorolaMobilityLLC/motorola-kernel-modules/tree/MMI-W1VAS36.62-22-16-16),
-  [kernel-devicetree](https://github.com/MotorolaMobilityLLC/kernel-devicetree/tree/MMI-W1VAS36.62-22-16-16) and
-  [kernel-display-devicetree](https://github.com/MotorolaMobilityLLC/kernel-display-devicetree/tree/MMI-W1VAS36.62-22-16-16)
-- [Motorola's build instructions for mona](https://github.com/MotorolaMobilityLLC/readme/blob/master/MMI-W1VAS36.62-22-16-1.txt)
+Motorola publishes its kernel source at
+[github.com/MotorolaMobilityLLC](https://github.com/MotorolaMobilityLLC). These all have
+the tag `MMI-W1VAS36.62-22-16-16`:
 
-**Known gap:** the newest source found there for this phone on 2026-12-28 was
-`W1VAS36.62-22-16-16`. That is older than the firmware used here. No source for
-the exact version was found.
+| Part | Source |
+| --- | --- |
+| Kernel and Qualcomm drivers | [kernel-msm](https://github.com/MotorolaMobilityLLC/kernel-msm/tree/MMI-W1VAS36.62-22-16-16) |
+| Motorola drivers | [motorola-kernel-modules](https://github.com/MotorolaMobilityLLC/motorola-kernel-modules/tree/MMI-W1VAS36.62-22-16-16) |
+| Audio | [vendor-qcom-opensource-audio-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-audio-kernel/tree/MMI-W1VAS36.62-22-16-16) |
+| Bluetooth | [vendor-qcom-opensource-bt-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-bt-kernel/tree/MMI-W1VAS36.62-22-16-16) |
+| Camera | [vendor-qcom-opensource-camera-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-camera-kernel/tree/MMI-W1VAS36.62-22-16-16) |
+| Display | [kernel-msm-5.4-techpack-display](https://github.com/MotorolaMobilityLLC/kernel-msm-5.4-techpack-display/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-mm-drivers](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-mm-drivers/tree/MMI-W1VAS36.62-22-16-16) |
+| Graphics | [vendor-qcom-opensource-graphics-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-graphics-kernel/tree/MMI-W1VAS36.62-22-16-16) |
+| Video | [vendor-qcom-opensource-video-driver](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-video-driver/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-mmrm-driver](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-mmrm-driver/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-synx-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-synx-kernel/tree/MMI-W1VAS36.62-22-16-16) |
+| Mobile data | [vendor-qcom-opensource-data-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-data-kernel/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-datarmnet](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-datarmnet/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-datarmnet-ext](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-datarmnet-ext/tree/MMI-W1VAS36.62-22-16-16), [kernel-msm-techpack-dataipa](https://github.com/MotorolaMobilityLLC/kernel-msm-techpack-dataipa/tree/MMI-W1VAS36.62-22-16-16) |
+| Wi-Fi | [vendor-qcom-opensource-wlan-qcacld-3.0](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-wlan-qcacld-3.0/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-wlan-qca-wifi-host-cmn](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-wlan-qca-wifi-host-cmn/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-wlan-fw-api](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-wlan-fw-api/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-wlan-platform](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-wlan-platform/tree/MMI-W1VAS36.62-22-16-16) |
+| NFC | [vendor-st-opensource-driver](https://github.com/MotorolaMobilityLLC/vendor-st-opensource-driver/tree/MMI-W1VAS36.62-22-16-16), [vendor-nxp-opensource-driver](https://github.com/MotorolaMobilityLLC/vendor-nxp-opensource-driver/tree/MMI-W1VAS36.62-22-16-16) |
+| Signal processor and security | [vendor-qcom-opensource-dsp-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-dsp-kernel/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-securemsm-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-securemsm-kernel/tree/MMI-W1VAS36.62-22-16-16), [vendor-qcom-opensource-spu-kernel](https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-spu-kernel/tree/MMI-W1VAS36.62-22-16-16) |
+| Device trees | [kernel-devicetree](https://github.com/MotorolaMobilityLLC/kernel-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-audio-devicetree](https://github.com/MotorolaMobilityLLC/kernel-audio-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-bt-devicetree](https://github.com/MotorolaMobilityLLC/kernel-bt-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-camera-devicetree](https://github.com/MotorolaMobilityLLC/kernel-camera-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-data-devicetree](https://github.com/MotorolaMobilityLLC/kernel-data-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-display-devicetree](https://github.com/MotorolaMobilityLLC/kernel-display-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-dsp-devicetree](https://github.com/MotorolaMobilityLLC/kernel-dsp-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-eSE-devicetree](https://github.com/MotorolaMobilityLLC/kernel-eSE-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-graphics-devicetree](https://github.com/MotorolaMobilityLLC/kernel-graphics-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-mm-devicetree](https://github.com/MotorolaMobilityLLC/kernel-mm-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-mm-sys-devicetree](https://github.com/MotorolaMobilityLLC/kernel-mm-sys-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-mmrm-devicetree](https://github.com/MotorolaMobilityLLC/kernel-mmrm-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-nfc-devicetree](https://github.com/MotorolaMobilityLLC/kernel-nfc-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-synx-devicetree](https://github.com/MotorolaMobilityLLC/kernel-synx-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-video-devicetree](https://github.com/MotorolaMobilityLLC/kernel-video-devicetree/tree/MMI-W1VAS36.62-22-16-16), [kernel-wlan-devicetree](https://github.com/MotorolaMobilityLLC/kernel-wlan-devicetree/tree/MMI-W1VAS36.62-22-16-16) |
+
+How to build them: [Motorola's instructions for mona](https://github.com/MotorolaMobilityLLC/readme/blob/master/MMI-W1VAS36.62-22-16-1.txt).
+
+**Known gap:** `22-16-16` was still the newest source for this phone on 2026-12-30. That
+is older than the firmware used here, and no source for the exact version was found.
 
 LineageOS also keeps kernel source for this phone. It is not used in these builds
 yet: [kernel](https://github.com/LineageOS/android_kernel_motorola_sm6475),
@@ -169,6 +188,10 @@ from LineageOS device trees:
 | Remove uses-library for moto-ims-ext | Andrew Hexen (SyberHexen) |
 | Set RECEIVER_EXPORTED for registerReceiver | SGCMarkus |
 
+`recovery/recovery.fstab` in the device patch is derived from the one in Motorola's vendor
+image: Copyright (c) 2019-2020 The Linux Foundation, all rights reserved, under the
+[BSD 3-Clause Clear License](https://spdx.org/licenses/BSD-3-Clause-Clear.html).
+
 ## Changes made for this port
 
 By [Rocket-Dog-Official](https://github.com/Rocket-Dog-Official), written with the
@@ -182,11 +205,11 @@ help of Claude Code, December 2026. Each patch shows exactly what was changed, a
 | [device/motorola/mona](patches/device_motorola_mona.patch) | Android 17 on Motorola's Android 16 vendor files, recovery, flashing scripts, firmware in updates, RAM Boost, build without Google, no partner apps from Google Play |
 | [device/motorola/sm6475-common](patches/device_motorola_sm6475-common.patch) | Leave this folder out of the build |
 | [frameworks/base](patches/frameworks_base.patch) | Pen support, fingerprint brightness, flashlight time limit and pocket check, Back gesture |
-| [hardware/motorola](patches/hardware_motorola.patch) | Vibration pattern for the flashlight gesture |
-| [packages/apps/Settings](patches/packages_apps_Settings.patch) | RAM Boost menu, Android version screen, fingerprint setup, pen entry, maintainer picture |
+| [hardware/motorola](patches/hardware_motorola.patch) | Moto gestures: vibration pattern for the flashlight, and a fix for switches that stopped working |
+| [packages/apps/Settings](patches/packages_apps_Settings.patch) | RAM Boost menu, text color on the Android version screen, maintainer card on that screen, pen entry |
 | [packages/modules/Connectivity](patches/packages_modules_Connectivity.patch) | Do not crash when Motorola's data service unregisters twice |
 | [system/core](patches/system_core.patch) | USB IDs for Android Auto and other accessories |
-| [SettingsGoogle](patches/vendor_unbundled_google_packages_SettingsGoogle.patch) | Fingerprint setup layout and RAM Boost menu |
+| [SettingsGoogle](patches/vendor_unbundled_google_packages_SettingsGoogle.patch) | RAM Boost menu |
 | [Dolby Atmos settings](tree/device/motorola/mona-dolby) | A small app, written for this port, that switches on the Dolby effect in Motorola's vendor image |
 
 How to talk to the Dolby effect was learned from the open-source Dolby settings apps
@@ -212,7 +235,7 @@ are trademarks of Motorola Trademark Holdings, LLC. Dolby and Dolby Atmos are
 trademarks of Dolby Laboratories. This is a private project. It is not made,
 supported or approved by Google, Motorola, Dolby, LineageOS, Evolution X or Synkaeon.
 
-The maintainer picture (`build_maintainer_avatar.png`, inside the device/motorola/mona
+The maintainer picture (`build_maintainer_image.png`, inside the device/motorola/mona
 patch) was provided by Rocket-Dog-Official. It is not covered by any license on this
 page either.
 
