@@ -4,9 +4,10 @@ This ROM is Android 17 (QPR2) for the Motorola moto g stylus - 2025, code name
 `mona`. Almost all of it is other people's work. This page names that work, links
 the exact version used, and gives its license.
 
-Versions are those of the update of 2026-12-29 (build `1798572887`). For the first 1.0
-release (build `1798540293`), see
-[this page as it was then](https://github.com/Rocket-Dog-Official/mona-synkaeon/blob/2bd8371/CREDITS.md).
+Versions are those of the update of 2027-01-01 (build `1798790834`). For earlier builds,
+see this page as it was then:
+[update of 2026-12-29](https://github.com/Rocket-Dog-Official/mona-synkaeon/blob/bf978e9/CREDITS.md) (build `1798572887`),
+[first 1.0 release](https://github.com/Rocket-Dog-Official/mona-synkaeon/blob/2bd8371/CREDITS.md) (build `1798540293`).
 If you are missing here, or something is wrong, please open an issue and it will be
 corrected.
 
@@ -27,7 +28,7 @@ corrected.
 | Android Open Source Project | Android itself, tag `android-17.0.0_r2` | [android.googlesource.com](https://android.googlesource.com) |
 | LineageOS | Changes to Android, apps, hardware support and the device trees, `lineage-24.0` and `lineage-24.2` | [github.com/LineageOS](https://github.com/LineageOS) |
 | Evolution X | The ROM that Synkaeon is based on, and that this port was first made for | [github.com/Evolution-X](https://github.com/Evolution-X) |
-| Synkaeon | The ROM this builds, branch `cnb` | [manifest at 1208675f16dc](https://github.com/Synkaeon/manifest/tree/1208675f16dc54892a59b2e41c5275f51125bc21) |
+| Synkaeon | The ROM this builds, branch `cnb` | [manifest at 8b40bfdea50c](https://github.com/Synkaeon/manifest/tree/8b40bfdea50ccaace490cb0a2b8968077e2e976f) |
 | Atelier-AOSP | Interfaces and libraries for the Pixel-style system apps | [github.com/Atelier-AOSP](https://github.com/Atelier-AOSP) |
 
 Synkaeon and Evolution X also include work from many other ROMs and developers.
@@ -109,7 +110,7 @@ the tag `MMI-W1VAS36.62-22-16-16`:
 
 How to build them: [Motorola's instructions for mona](https://github.com/MotorolaMobilityLLC/readme/blob/master/MMI-W1VAS36.62-22-16-1.txt).
 
-**Known gap:** `22-16-16` was still the newest source for this phone on 2026-12-30. That
+**Known gap:** `22-16-16` was still the newest source for this phone on 2027-01-01. That
 is older than the firmware used here, and no source for the exact version was found.
 
 LineageOS also keeps kernel source for this phone. It is not used in these builds
@@ -171,7 +172,7 @@ program above, so please use this page as well.
 | --- | --- | --- |
 | [android_device_motorola_mona](https://github.com/LineageOS/android_device_motorola_mona) | Device tree | [b41432100a05](https://github.com/LineageOS/android_device_motorola_mona/tree/b41432100a054e1e47cb05e874e5154faa1c47ac) |
 | [android_device_motorola_sm6475-common](https://github.com/LineageOS/android_device_motorola_sm6475-common) | Reference for shared settings and file fixes | [a0fe3968b045](https://github.com/LineageOS/android_device_motorola_sm6475-common/tree/a0fe3968b045102f9892c27e5ecc611972eab49f) |
-| [android_hardware_motorola](https://github.com/LineageOS/android_hardware_motorola) | Moto gestures and hardware support | [0d2ac13bf543](https://github.com/LineageOS/android_hardware_motorola/tree/0d2ac13bf543ec3135e28c164455822a4460ae36) |
+| [android_hardware_motorola](https://github.com/LineageOS/android_hardware_motorola) | Moto gestures and hardware support | [03691507bdfe](https://github.com/LineageOS/android_hardware_motorola/tree/03691507bdfeb1a87e8dcd096d95dd68bb87a7a6) |
 
 Thank you to the LineageOS developers who wrote these, including SGCMarkus, Cosmin
 Tanislav, Nick Reuter, Michael Bestas, Marc Bourgoin, dianlujitao, Bruno Martins,
@@ -195,21 +196,23 @@ image: Copyright (c) 2019-2020 The Linux Foundation, all rights reserved, under 
 ## Changes made for this port
 
 By [Rocket-Dog-Official](https://github.com/Rocket-Dog-Official), written with the
-help of Claude Code, December 2026. Each patch shows exactly what was changed, and
+help of Claude Code, December 2026 and January 2027. Each patch shows exactly what was changed, and
 [`patches/LIST`](patches/LIST) names the version it applies to.
 
 | Project | Change |
 | --- | --- |
 | [bionic](patches/bionic.patch) | Start programs in a way that Motorola's Android 16 security filters allow |
 | [build/make](patches/build_make.patch) | Allow a ready-made `vendor_boot` image |
-| [device/motorola/mona](patches/device_motorola_mona.patch) | Android 17 on Motorola's Android 16 vendor files, recovery, flashing scripts, firmware in updates, RAM Boost, build without Google, no partner apps from Google Play |
+| [device/motorola/mona](patches/device_motorola_mona.patch) | Android 17 on Motorola's Android 16 vendor files, recovery, flashing scripts, firmware in updates, RAM Boost, build without Google, no partner apps from Google Play, Bluetooth pause setting, access for Motorola's battery service |
 | [device/motorola/sm6475-common](patches/device_motorola_sm6475-common.patch) | Leave this folder out of the build |
 | [frameworks/base](patches/frameworks_base.patch) | Pen support, fingerprint brightness, flashlight time limit and pocket check, Back gesture |
 | [hardware/motorola](patches/hardware_motorola.patch) | Moto gestures: vibration pattern for the flashlight, and a fix for switches that stopped working |
+| [packages/apps/CarrierConfig](patches/packages_apps_CarrierConfig.patch) | Include the VoLTE setting for Walmart Mexico, which a space in its file name kept out |
 | [packages/apps/Settings](patches/packages_apps_Settings.patch) | RAM Boost menu, text color on the Android version screen, maintainer card on that screen, pen entry |
 | [packages/modules/Connectivity](patches/packages_modules_Connectivity.patch) | Do not crash when Motorola's data service unregisters twice |
 | [system/core](patches/system_core.patch) | USB IDs for Android Auto and other accessories |
 | [SettingsGoogle](patches/vendor_unbundled_google_packages_SettingsGoogle.patch) | RAM Boost menu |
+| [SystemUIGoogle](patches/vendor_unbundled_google_packages_SystemUIGoogle.patch) | Do not crash when Now Playing shows album art |
 | [Dolby Atmos settings](tree/device/motorola/mona-dolby) | A small app, written for this port, that switches on the Dolby effect in Motorola's vendor image |
 
 How to talk to the Dolby effect was learned from the open-source Dolby settings apps
