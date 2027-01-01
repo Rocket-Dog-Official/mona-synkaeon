@@ -1,5 +1,5 @@
 diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfigTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfigTest.kt
-index 86cf858b1d9c..c594c0d019cf 100644
+index 86cf858b1..c594c0d01 100644
 --- a/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfigTest.kt
 +++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfigTest.kt
 @@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -80,7 +80,7 @@ index 86cf858b1d9c..c594c0d019cf 100644
      fun flashlightIsOn_triggered_iconIsOffAndInactive() = runTest {
          // given
 diff --git a/packages/SystemUI/res/values/lineage_config.xml b/packages/SystemUI/res/values/lineage_config.xml
-index 55d7c0965f36..ade0076ffc76 100644
+index 55d7c0965..ade0076ff 100644
 --- a/packages/SystemUI/res/values/lineage_config.xml
 +++ b/packages/SystemUI/res/values/lineage_config.xml
 @@ -60,6 +60,17 @@
@@ -103,7 +103,7 @@ index 55d7c0965f36..ade0076ffc76 100644
  
 diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/MotoUdfpsLocalHbm.kt b/packages/SystemUI/src/com/android/systemui/biometrics/MotoUdfpsLocalHbm.kt
 new file mode 100644
-index 000000000000..d204aa10a166
+index 000000000..d204aa10a
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/biometrics/MotoUdfpsLocalHbm.kt
 @@ -0,0 +1,87 @@
@@ -195,7 +195,7 @@ index 000000000000..d204aa10a166
 +    }
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
-index 9de0189f7a65..ab344da663c7 100644
+index 9de0189f7..ab344da66 100644
 --- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
 +++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsDisplayMode.kt
 @@ -17,7 +17,10 @@
@@ -275,7 +275,7 @@ index 9de0189f7a65..ab344da663c7 100644
              // Allow DisplayManager to unset the UDFPS refresh rate.
              authController.udfpsRefreshRateCallback!!.onRequestDisabled(request.displayId)
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfig.kt b/packages/SystemUI/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfig.kt
-index bfcc47c1dbb6..5adba2da9097 100644
+index bfcc47c1d..5adba2da9 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfig.kt
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/data/quickaffordance/FlashlightQuickAffordanceConfig.kt
 @@ -18,6 +18,7 @@
@@ -319,10 +319,10 @@ index bfcc47c1dbb6..5adba2da9097 100644
              flashlightController.isAvailable && !flashlightController.isEnabled
          )
 diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
-index 9ee27f5c2c29..9c4180080e6e 100644
+index fce242ebc..e8369c593 100644
 --- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
 +++ b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
-@@ -142,8 +142,6 @@ import javax.inject.Provider;
+@@ -143,8 +143,6 @@ import javax.inject.Provider;
  public class EdgeBackGestureHandler implements TunerService.Tunable {
  
      private static final String TAG = "EdgeBackGestureHandler";
@@ -331,7 +331,7 @@ index 9ee27f5c2c29..9c4180080e6e 100644
  
      private static final String KEY_EDGE_LONG_SWIPE_ACTION =
              "lineagesystem:" + LineageSettings.System.KEY_EDGE_LONG_SWIPE_ACTION;
-@@ -274,6 +272,8 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
+@@ -300,6 +298,8 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
      private float mNonLinearFactor;
      // Duration after which we consider the event as longpress.
      private final int mLongPressTimeout;
@@ -340,7 +340,7 @@ index 9ee27f5c2c29..9c4180080e6e 100644
      private int mStartingQuickstepRotation = -1;
      // We temporarily disable back gesture when user is quickswitching
      // between apps of different orientations
-@@ -582,7 +582,10 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
+@@ -625,7 +625,10 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
                          new TaskMatcher.TopActivityComponent(component),
                          GestureInteractor.Scope.Local));
  
@@ -352,7 +352,7 @@ index 9ee27f5c2c29..9c4180080e6e 100644
                  Flags.viewconfigurationApis()
                          ? ViewConfiguration.get(context).getLongPressTimeoutMillis()
                          : ViewConfiguration.getLongPressTimeout());
-@@ -1337,7 +1340,7 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
+@@ -1423,7 +1426,7 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
                      }
                      float dx = Math.abs(ev.getX() - mDownPoint.x);
                      float dy = Math.abs(ev.getY() - mDownPoint.y);
@@ -361,7 +361,7 @@ index 9ee27f5c2c29..9c4180080e6e 100644
                          if (mAllowGesture) {
                              logGesture(SysUiStatsLog.BACK_GESTURE__TYPE__INCOMPLETE_VERTICAL_MOVE);
                              cancelGesture(ev);
-@@ -1348,7 +1351,7 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
+@@ -1434,7 +1437,7 @@ public class EdgeBackGestureHandler implements TunerService.Tunable {
                          }
                          mLogGesture = false;
                          return;
@@ -371,7 +371,7 @@ index 9ee27f5c2c29..9c4180080e6e 100644
                              if (mBackAnimation == null) {
                                  pilferPointers(ev.getDisplayId());
 diff --git a/services/core/java/com/android/server/input/InputManagerService.java b/services/core/java/com/android/server/input/InputManagerService.java
-index 2e360e1be8a1..33b6d8d4585a 100644
+index 2e360e1be..33b6d8d45 100644
 --- a/services/core/java/com/android/server/input/InputManagerService.java
 +++ b/services/core/java/com/android/server/input/InputManagerService.java
 @@ -497,6 +497,10 @@ public class InputManagerService extends IInputManager.Stub
@@ -415,7 +415,7 @@ index 2e360e1be8a1..33b6d8d4585a 100644
      // Set the sensor privacy state based on the hardware toggles switch states
 diff --git a/services/core/java/com/android/server/input/MotoStylusController.java b/services/core/java/com/android/server/input/MotoStylusController.java
 new file mode 100644
-index 000000000000..5c3decf5e874
+index 000000000..5c3decf5e
 --- /dev/null
 +++ b/services/core/java/com/android/server/input/MotoStylusController.java
 @@ -0,0 +1,253 @@
@@ -673,7 +673,7 @@ index 000000000000..5c3decf5e874
 +    }
 +}
 diff --git a/services/core/java/com/android/server/location/LocationManagerService.java b/services/core/java/com/android/server/location/LocationManagerService.java
-index f29c5c1aa8a6..da110ab4db8f 100644
+index f29c5c1aa..da110ab4d 100644
 --- a/services/core/java/com/android/server/location/LocationManagerService.java
 +++ b/services/core/java/com/android/server/location/LocationManagerService.java
 @@ -255,6 +255,9 @@ public class LocationManagerService extends ILocationManager.Stub implements
@@ -701,7 +701,7 @@ index f29c5c1aa8a6..da110ab4db8f 100644
  
          manager.registerLocationRequest(request, identity, permissionLevel, listener);
 diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-index bde77f6b7dc1..8a9c33ab03ed 100644
+index bde77f6b7..8a9c33ab0 100644
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
 @@ -219,6 +219,7 @@ import android.telecom.TelecomManager;
@@ -782,7 +782,7 @@ index bde77f6b7dc1..8a9c33ab03ed 100644
              mTorchEnabled = false;
              cancelTorchOff();
 diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
-index 8cfa88ecf855..87db6af475d0 100644
+index 576213234..dea527e8b 100644
 --- a/services/core/java/com/android/server/wm/WindowManagerService.java
 +++ b/services/core/java/com/android/server/wm/WindowManagerService.java
 @@ -2500,7 +2500,22 @@ public class WindowManagerService extends IWindowManager.Stub

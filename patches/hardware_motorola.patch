@@ -39,32 +39,30 @@ index df24848..f3b861b 100644
              }
          val sensorHelper = SensorHelper(this)
 diff --git a/packages/MotoActions/src/org/lineageos/settings/device/actions/ChopForTorch.kt b/packages/MotoActions/src/org/lineageos/settings/device/actions/ChopForTorch.kt
-index 6cf7504..d4030f2 100644
+index 7140f0d..ddc83dd 100644
 --- a/packages/MotoActions/src/org/lineageos/settings/device/actions/ChopForTorch.kt
 +++ b/packages/MotoActions/src/org/lineageos/settings/device/actions/ChopForTorch.kt
-@@ -87,14 +87,12 @@ class ChopForTorch(
-                     Log.d(TAG, "proximity sensor covered, ignoring chop-chop")
-                     return
-                 }
--                vibrator.vibrate(
--                    VibrationEffect.createOneShot(250, VibrationEffect.DEFAULT_AMPLITUDE)
--                )
+@@ -96,12 +96,12 @@ class ChopForTorch(
+             Log.d(TAG, "proximity sensor covered, ignoring chop-chop")
+             return
+         }
+-        vibrator.vibrate(VibrationEffect.createOneShot(250, VibrationEffect.DEFAULT_AMPLITUDE))
 -
-                 rearCameraId?.let { id ->
-+                    val turnOn = !torchEnabled
-                     runCatching {
--                        cameraManager.setTorchMode(id, !torchEnabled)
--                        torchEnabled = !torchEnabled
-+                        cameraManager.setTorchMode(id, turnOn)
-+                        torchEnabled = turnOn
-+                        vibrator.vibrate(if (turnOn) VIBRATION_ON else VIBRATION_OFF)
-                     }
-                 }
+         rearCameraId?.let { id ->
++            val turnOn = !torchEnabled
+             runCatching {
+-                cameraManager.setTorchMode(id, !torchEnabled)
+-                torchEnabled = !torchEnabled
++                cameraManager.setTorchMode(id, turnOn)
++                torchEnabled = turnOn
++                vibrator.vibrate(if (turnOn) VIBRATION_ON else VIBRATION_OFF)
              }
-@@ -115,5 +113,12 @@ class ChopForTorch(
- 
+         }
+     }
+@@ -138,5 +138,12 @@ class ChopForTorch(
      companion object {
          private const val TAG = "ChopForTorch"
+         private const val PROX_TIMEOUT_MS = 500L
 +
 +        // Two pulses when the torch comes on, one when it goes off. The timings are in ms and
 +        // start with a pause.

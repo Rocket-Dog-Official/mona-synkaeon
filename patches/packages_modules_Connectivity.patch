@@ -1,5 +1,5 @@
 diff --git a/framework/src/android/net/ConnectivityManager.java b/framework/src/android/net/ConnectivityManager.java
-index dae2ab555d..f41b4b63ea 100644
+index dae2ab5..f41b4b6 100644
 --- a/framework/src/android/net/ConnectivityManager.java
 +++ b/framework/src/android/net/ConnectivityManager.java
 @@ -5531,6 +5531,12 @@ public class ConnectivityManager {

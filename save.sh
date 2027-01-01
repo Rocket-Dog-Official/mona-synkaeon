@@ -8,7 +8,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 # Projects that belong to Synkaeon or LineageOS: saved as patches.
 PROJECTS="bionic build/make device/motorola/mona device/motorola/sm6475-common
-frameworks/base hardware/motorola packages/apps/Settings packages/modules/Connectivity system/core
+frameworks/base hardware/motorola packages/apps/CarrierConfig packages/apps/Settings packages/modules/Connectivity system/core
 vendor/unbundled_google/packages/SettingsGoogle
 vendor/unbundled_google/packages/SystemUIGoogle"
 # Folders that are only ours: saved as files.

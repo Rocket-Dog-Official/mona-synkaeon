@@ -1,5 +1,5 @@
 diff --git a/res/values/synkaeon_arrays.xml b/res/values/synkaeon_arrays.xml
-index 15c7cda2cf3..79cc3e9804f 100644
+index 15c7cda..79cc3e9 100644
 --- a/res/values/synkaeon_arrays.xml
 +++ b/res/values/synkaeon_arrays.xml
 @@ -132,4 +132,20 @@
@@ -24,7 +24,7 @@ index 15c7cda2cf3..79cc3e9804f 100644
 +    </string-array>
  </resources>
 diff --git a/res/values/synkaeon_config.xml b/res/values/synkaeon_config.xml
-index 98f28f4c016..01b9664ea03 100644
+index 98f28f4..01b9664 100644
 --- a/res/values/synkaeon_config.xml
 +++ b/res/values/synkaeon_config.xml
 @@ -35,4 +35,7 @@
@@ -36,7 +36,7 @@ index 98f28f4c016..01b9664ea03 100644
 +    <bool name="config_ram_boost_supported" translatable="false">false</bool>
  </resources>
 diff --git a/res/values/synkaeon_strings.xml b/res/values/synkaeon_strings.xml
-index 4e011bf7ee0..d5d4cc7f6af 100644
+index 4e011bf..d5d4cc7 100644
 --- a/res/values/synkaeon_strings.xml
 +++ b/res/values/synkaeon_strings.xml
 @@ -457,4 +457,13 @@
@@ -54,7 +54,7 @@ index 4e011bf7ee0..d5d4cc7f6af 100644
 +    <string name="ram_boost_no_space">Not enough free storage for this size</string>
  </resources>
 diff --git a/res/xml/system_dashboard_fragment.xml b/res/xml/system_dashboard_fragment.xml
-index 8bae96dec65..7ccc47dca21 100644
+index 8bae96d..7ccc47d 100644
 --- a/res/xml/system_dashboard_fragment.xml
 +++ b/res/xml/system_dashboard_fragment.xml
 @@ -141,6 +141,16 @@
@@ -75,7 +75,7 @@ index 8bae96dec65..7ccc47dca21 100644
              android:key="date_time_settings"
              android:title="@string/date_and_time"
 diff --git a/src/com/android/settings/dashboard/DashboardFragment.java b/src/com/android/settings/dashboard/DashboardFragment.java
-index b55de4b7446..1d21e2ece78 100644
+index b55de4b..1d21e2e 100644
 --- a/src/com/android/settings/dashboard/DashboardFragment.java
 +++ b/src/com/android/settings/dashboard/DashboardFragment.java
 @@ -366,6 +366,14 @@ public abstract class DashboardFragment extends SettingsPreferenceFragment
@@ -106,7 +106,7 @@ index b55de4b7446..1d21e2ece78 100644
                          ((PreferenceCategory) group).addPreference(pref);
                      } else {
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/BasebandVersionPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/BasebandVersionPreference.kt
-index b56d0d6cc30..92f7169e85f 100644
+index b56d0d6..92f7169 100644
 --- a/src/com/android/settings/deviceinfo/firmwareversion/BasebandVersionPreference.kt
 +++ b/src/com/android/settings/deviceinfo/firmwareversion/BasebandVersionPreference.kt
 @@ -74,7 +74,6 @@ class BasebandVersionPreference :
@@ -118,7 +118,7 @@ index b56d0d6cc30..92f7169e85f 100644
      }
  
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt b/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
-index 397a9641314..c60ccdb1145 100644
+index 397a964..c60ccdb 100644
 --- a/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
 +++ b/src/com/android/settings/deviceinfo/firmwareversion/FirmwareVersionScreen.kt
 @@ -77,6 +77,7 @@ open class FirmwareVersionScreen : PreferenceScreenMixin, PreferenceSummaryProvi
@@ -130,7 +130,7 @@ index 397a9641314..c60ccdb1145 100644
              +FirmwareVersionDetailPreference()
              +LineageVersionDetailPreference()
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt
-index ddf319ccb1c..83637fc396d 100644
+index ddf319c..83637fc 100644
 --- a/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt
 +++ b/src/com/android/settings/deviceinfo/firmwareversion/LineageBuildDatePreference.kt
 @@ -38,7 +38,6 @@ class LineageBuildDatePreference :
@@ -142,7 +142,7 @@ index ddf319ccb1c..83637fc396d 100644
      }
  
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/LineageVendorSecurityPatchLevelPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/LineageVendorSecurityPatchLevelPreference.kt
-index 58e491675c0..dad1c0497da 100644
+index 58e4916..dad1c04 100644
 --- a/src/com/android/settings/deviceinfo/firmwareversion/LineageVendorSecurityPatchLevelPreference.kt
 +++ b/src/com/android/settings/deviceinfo/firmwareversion/LineageVendorSecurityPatchLevelPreference.kt
 @@ -53,7 +53,6 @@ class LineageVendorSecurityPatchLevelPreference :
@@ -154,7 +154,7 @@ index 58e491675c0..dad1c0497da 100644
      }
  
 diff --git a/src/com/android/settings/deviceinfo/firmwareversion/SimpleBuildNumberPreference.kt b/src/com/android/settings/deviceinfo/firmwareversion/SimpleBuildNumberPreference.kt
-index a048a161111..31f28743994 100644
+index a048a16..31f2874 100644
 --- a/src/com/android/settings/deviceinfo/firmwareversion/SimpleBuildNumberPreference.kt
 +++ b/src/com/android/settings/deviceinfo/firmwareversion/SimpleBuildNumberPreference.kt
 @@ -61,7 +61,6 @@ class SimpleBuildNumberPreference :
@@ -166,7 +166,7 @@ index a048a161111..31f28743994 100644
      }
  
 diff --git a/src/com/android/settings/homepage/TopLevelSettings.java b/src/com/android/settings/homepage/TopLevelSettings.java
-index 8713d6d02ce..b457651fb4f 100644
+index 8713d6d..b457651 100644
 --- a/src/com/android/settings/homepage/TopLevelSettings.java
 +++ b/src/com/android/settings/homepage/TopLevelSettings.java
 @@ -79,6 +79,9 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
@@ -195,7 +195,7 @@ index 8713d6d02ce..b457651fb4f 100644
          return SettingsEnums.DASHBOARD_SUMMARY;
 diff --git a/src/com/android/settings/system/RamBoostPreferenceController.java b/src/com/android/settings/system/RamBoostPreferenceController.java
 new file mode 100644
-index 00000000000..1bb6033df27
+index 0000000..1bb6033
 --- /dev/null
 +++ b/src/com/android/settings/system/RamBoostPreferenceController.java
 @@ -0,0 +1,89 @@

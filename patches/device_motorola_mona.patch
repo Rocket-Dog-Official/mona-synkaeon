@@ -35,10 +35,10 @@ index 7f77583..e0c8d85 100644
 +    $(LOCAL_DIR)/lineage_mona.mk \
 +    $(LOCAL_DIR)/lineage_mona_vanilla.mk
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 692a487..13d08c1 100644
+index 692a487..2d753e6 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
-@@ -1,50 +1,145 @@
+@@ -1,50 +1,147 @@
  #
 -# Copyright (C) 2022 The LineageOS Project
 -#
@@ -198,6 +198,8 @@ index 692a487..13d08c1 100644
 +BOARD_PRODUCT_SEPOLICY_PREBUILT_DIRS := device/qcom/sepolicy/generic/product
 +SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += device/qcom/sepolicy/generic/public
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/qcom/sepolicy/generic/private
++SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/public
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/private
 +PRODUCT_PUBLIC_SEPOLICY_DIRS += device/qcom/sepolicy/generic/product/public
 +PRODUCT_PRIVATE_SEPOLICY_DIRS += device/qcom/sepolicy/generic/product/private
  
@@ -215,10 +217,10 @@ index 692a487..13d08c1 100644
 +BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 diff --git a/README-synkaeon.md b/README-synkaeon.md
 new file mode 100644
-index 0000000..035b67e
+index 0000000..7ddea30
 --- /dev/null
 +++ b/README-synkaeon.md
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,219 @@
 +# mona on Synkaeon (Android 17): stage 1
 +
 +Goal of this stage: get Android 17 to boot. It builds system, system_ext,
@@ -245,6 +247,7 @@ index 0000000..035b67e
 +- Do not add vendor modules to `device.mk`. They would build, but the stock
 +  vendor image replaces them.
 +- Do not add vendor sepolicy. The vendor policy is the one in `vendor.img`.
++  `sepolicy/system_ext` only holds the system side of types that policy expects.
 +- `device/motorola/sm6475-common/.find-ignore` and
 +  `kernel/motorola/.find-ignore` hide those trees from Soong because their
 +  `Android.bp` files reference modules that are missing. Remove them when
@@ -1216,10 +1219,10 @@ index 0000000..1b3a067
 +<install />
 diff --git a/product-stage1.prop b/product-stage1.prop
 new file mode 100644
-index 0000000..63872d5
+index 0000000..a463dcc
 --- /dev/null
 +++ b/product-stage1.prop
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,43 @@
 +# Audio
 +audio.deep_buffer.media=true
 +audio.sys.mute.latency.factor=2
@@ -1230,6 +1233,9 @@ index 0000000..63872d5
 +
 +# Bluetooth
 +bluetooth.device_id.vendor_id=0x001D
++# With some Bluetooth chips, the flush on a pause makes headphones disconnect
++# about 15 seconds later. Synkaeon lets each device turn it off.
++bluetooth.l2cap.enhanced_flush.enabled=false
 +bluetooth.profile.a2dp.source.enabled=true
 +bluetooth.profile.asha.central.enabled=true
 +bluetooth.profile.avrcp.controller.enabled=true
@@ -2695,6 +2701,31 @@ index 0000000..c628748
 +    <integer name="config_wifiHardwareSoftapMaxClientCount">10</integer>
 +    <string name="config_wifiSoftap5gChannelList" translatable="false">36-161</string>
 +</resources>
+diff --git a/sepolicy/system_ext/private/compat/202404/202404.cil b/sepolicy/system_ext/private/compat/202404/202404.cil
+new file mode 100644
+index 0000000..3ae9ce2
+--- /dev/null
++++ b/sepolicy/system_ext/private/compat/202404/202404.cil
+@@ -0,0 +1,3 @@
++(typeattributeset moto_battinfo_prop_202404 (moto_battinfo_prop))
++(expandtypeattribute (moto_battinfo_prop_202404) true)
++(typeattribute moto_battinfo_prop_202404)
+diff --git a/sepolicy/system_ext/private/property_contexts b/sepolicy/system_ext/private/property_contexts
+new file mode 100644
+index 0000000..035819e
+--- /dev/null
++++ b/sepolicy/system_ext/private/property_contexts
+@@ -0,0 +1,2 @@
++# Read by the stock batt_health service about once a second
++ro.sys.battery.FirstUsageDate    u:object_r:moto_battinfo_prop:s0 exact string
+diff --git a/sepolicy/system_ext/public/property.te b/sepolicy/system_ext/public/property.te
+new file mode 100644
+index 0000000..b3a97a6
+--- /dev/null
++++ b/sepolicy/system_ext/public/property.te
+@@ -0,0 +1,2 @@
++# The stock vendor policy lets batt_health read this type, but expects the system to define it
++system_vendor_config_prop(moto_battinfo_prop)
 diff --git a/synkaeon.dependencies b/synkaeon.dependencies
 new file mode 100644
 index 0000000..0d4f101
